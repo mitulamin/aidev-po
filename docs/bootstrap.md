@@ -73,15 +73,7 @@ Two agents are installed under a different name: `learn-producer` and `learn-rev
 
 ## Licences of the copy
 
-The agent texts installed into the project are MIT. They are copied from `templates/` in this repository (agents, skills, commands, the Cursor rule and the stage templates). Copyright Shravi Limited / Mitul Amin. The text is `.aidev-po/templates/LICENSE`.
-
-| Copied files | Licence |
-|--------------|---------|
-| `.cursor/agents/`, `.cursor/skills/`, `.cursor/rules/aidev-po-bootstrap.mdc`, `.aidev-po/templates/` | MIT |
-| `.aidev-po/scripts/`, `.aidev-po/schemas/` | GPL-3.0, the same as `scripts/` and `schemas/` in this repository (copied to `.aidev-po/LICENSE`) |
-| `.aidev-po/docs/`, `.aidev-po/examples/` | CC BY-SA 4.0 (copied to `.aidev-po/LICENSE-CONTENT`) |
-
-`.aidev-po/NOTICE.md` states the same split. The manifest at `.aidev-po/install.json` stays `drop-in-registration/1`.
+Everything installed into the project is MIT. It is copied from `templates/` in this repository: agents, skills, the Cursor rule, stage templates, runtime scripts, schemas, the two reference docs and the worked example. Copyright Shravi Limited / Mitul Amin. The text is `.aidev-po/LICENSE` (the same text as `.aidev-po/templates/LICENSE`). `.aidev-po/NOTICE.md` says the same thing. The manifest at `.aidev-po/install.json` stays `drop-in-registration/1`.
 
 ## How it registers
 

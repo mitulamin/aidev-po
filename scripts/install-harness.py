@@ -101,20 +101,6 @@ LOCALISE = (
         "with the user's OK to commit. Never put client words or product names in that commit.",
     ),
 )
-INSTALLED_NOTICE = """# Licences for the files this install copied
-
-The agent texts installed in this project are MIT. That is `.cursor/agents/`, `.cursor/skills/`, `.cursor/rules/aidev-po-bootstrap.mdc` and `.aidev-po/templates/`, copied from aidev-po's `templates/` folder. The licence text is [templates/LICENSE](templates/LICENSE). Copyright Shravi Limited / Mitul Amin.
-
-These agent texts are not GPL-3.0 and not CC BY-SA 4.0.
-
-The runtime scripts and schemas copied so those agents can run stay GPL-3.0. The licence text is [LICENSE](LICENSE).
-
-The two docs and the worked example stay CC BY-SA 4.0. The licence text is [LICENSE-CONTENT](LICENSE-CONTENT).
-
-Your own files, and your products repo, are not covered. `.aidev-po/aidev-po.local.json` (or `AIDEV_PO_PRODUCTS_DIR`) only records where that products repo is.
-"""
-
-
 def generated_sources():
     """Agent and skill texts rendered from templates/, before install-only path rewrites."""
     spec = importlib.util.spec_from_file_location("build_agents", ROOT / "scripts" / "build-agents.py")
@@ -231,9 +217,17 @@ class Installer:
             for line in lines
         )
 
+    def _take(self, files, dest, src_rel, data):
+        """Record one installed file. src_rel is its path in this repo, which must be under templates/."""
+        if not src_rel.startswith("templates/") or not (ROOT / src_rel).is_file():
+            raise SystemExit(f"{dest} would be copied from {src_rel}, which is not a file under templates/")
+        files[dest] = data
+        self.sources[dest] = src_rel
+
     def plan(self):
-        """{project-relative path: bytes} for everything this harness installs."""
+        """{project-relative path: bytes} for everything this harness installs, except install.json."""
         files = {}
+        self.sources = {}
         renames = self.h["agents"].get("rename", {})
         for rel, content in generated_sources().items():
             kind, _, rest = rel.partition("/")
@@ -246,36 +240,47 @@ class Installer:
                 data = content.encode("utf-8")
             else:
                 data = content
-            files[f"{self.h[kind]['dir']}/{rest}"] = data
+            origin = rel
+            parts = rel.split("/")
+            if rel.startswith("skills/") and rel.endswith("/SKILL.md") and len(parts) == 3 and parts[1].startswith("po-"):
+                command = ROOT / "templates" / "commands" / f"{parts[1][3:]}.md"
+                if command.is_file():
+                    origin = f"commands/{parts[1][3:]}.md"
+            self._take(files, f"{self.h[kind]['dir']}/{rest}", f"templates/{origin}", data)
         rules = self.h["rules"]
-        rule = (ROOT / rules["template"]).read_text(encoding="utf-8")
-        files[f"{rules['dir']}/{rules['file']}"] = rule.encode("utf-8")
+        self._take(files, f"{rules['dir']}/{rules['file']}", rules["template"],
+                   (ROOT / rules["template"]).read_bytes())
 
+        base = ROOT / "templates"
         rt = self.h["runtime"]
         for name in rt["scripts"]:
-            files[f"{self.shared}/scripts/{name}"] = (ROOT / "scripts" / name).read_bytes()
-        for sub in ("schemas", "templates"):
-            for path in sorted(p for p in (ROOT / sub).rglob("*") if p.is_file()):
-                rel = path.relative_to(ROOT / sub).as_posix()
-                if sub == "templates" and rel.startswith(("bootstrap/", "agents/", "skills/", "commands/")):
-                    continue
-                # Copy bytes, including through a source symlink, and never store a link.
-                files[f"{self.shared}/{sub}/{rel}"] = path.read_bytes()
+            self._take(files, f"{self.shared}/scripts/{name}", f"templates/scripts/{name}",
+                       (base / "scripts" / name).read_bytes())
+        for path in sorted(p for p in (base / "schemas").rglob("*") if p.is_file()):
+            rel = path.relative_to(base / "schemas").as_posix()
+            self._take(files, f"{self.shared}/schemas/{rel}", f"templates/schemas/{rel}", path.read_bytes())
+        skip = ("bootstrap/", "agents/", "skills/", "commands/", "scripts/", "schemas/", "docs/", "examples/")
+        skip_files = {"NOTICE.md", "project.gitignore"}
+        for path in sorted(p for p in base.rglob("*") if p.is_file()):
+            rel = path.relative_to(base).as_posix()
+            if rel.startswith(skip) or rel in skip_files:
+                continue
+            self._take(files, f"{self.shared}/templates/{rel}", f"templates/{rel}", path.read_bytes())
         for name in rt["docs"]:
-            text = (ROOT / "docs" / name).read_text(encoding="utf-8")
+            text = (base / "docs" / name).read_text(encoding="utf-8")
             text = text.replace(SOURCE_NOTICE_URL, "../NOTICE.md")
-            files[f"{self.shared}/docs/{name}"] = text.encode("utf-8")
-        examples = ROOT / "examples"
+            self._take(files, f"{self.shared}/docs/{name}", f"templates/docs/{name}", text.encode("utf-8"))
+        examples = base / "examples"
         if examples.is_dir():
             for path in sorted(p for p in examples.rglob("*") if p.is_file()):
                 rel = path.relative_to(examples).as_posix()
                 if ".git" in Path(rel).parts:
                     continue
-                files[f"{self.shared}/examples/{rel}"] = path.read_bytes()
-        files[f"{self.shared}/LICENSE"] = (ROOT / "LICENSE").read_bytes()
-        files[f"{self.shared}/LICENSE-CONTENT"] = (ROOT / "LICENSE-CONTENT").read_bytes()
-        files[f"{self.shared}/NOTICE.md"] = INSTALLED_NOTICE.encode("utf-8")
-        files[f"{self.shared}/.gitignore"] = b"# Where the products repo is, on this machine only.\naidev-po.local.json\n"
+                self._take(files, f"{self.shared}/examples/{rel}", f"templates/examples/{rel}", path.read_bytes())
+        self._take(files, f"{self.shared}/LICENSE", "templates/LICENSE", (base / "LICENSE").read_bytes())
+        self._take(files, f"{self.shared}/NOTICE.md", "templates/NOTICE.md", (base / "NOTICE.md").read_bytes())
+        self._take(files, f"{self.shared}/.gitignore", "templates/project.gitignore",
+                   (base / "project.gitignore").read_bytes())
 
         if self.overlay:
             if not self.overlay.is_dir():

@@ -19,7 +19,7 @@ class ProductsDir(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp)
         self.checkout = self.tmp / "aidev-po"
         (self.checkout / "scripts").mkdir(parents=True)
-        shutil.copy(ROOT / "scripts" / "products-dir.py", self.checkout / "scripts" / "products-dir.py")
+        shutil.copy(ROOT / "templates" / "scripts" / "products-dir.py", self.checkout / "scripts" / "products-dir.py")
         self.home = self.tmp / "home"
         self.home.mkdir()
         self.config = self.checkout / "aidev-po.local.json"

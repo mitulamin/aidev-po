@@ -134,4 +134,4 @@ Then open aidev-po in Cursor and try, for example:
 
 ## Licence
 
-The example is writing, not code: CC BY-SA 4.0, as [NOTICE.md](../NOTICE.md) lists for `examples/` ([LICENSE-CONTENT](../LICENSE-CONTENT)).
+The example is MIT, with the rest of `templates/` ([LICENSE](../LICENSE)).

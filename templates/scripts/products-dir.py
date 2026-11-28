@@ -44,12 +44,22 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-# Installed by scripts/bootstrap.sh into a project, this script lives in <project>/.aidev-po/. The
-# "checkout" the products repo must stay out of is then the whole project, not just that folder.
-CHECKOUT = ROOT.parent if ROOT.name == ".aidev-po" else ROOT
+def _places():
+    """(checkout, bundle). Bundle holds scripts/ and schemas/. It is templates/ in this repo and
+    <project>/.aidev-po when bootstrap has installed the script. A copy sitting in <checkout>/scripts
+    (the products-dir tests) uses the checkout as both."""
+    scripts = Path(__file__).resolve().parent
+    container = scripts.parent
+    if container.name == ".aidev-po":
+        return container.parent, container
+    if container.name == "templates":
+        return container.parent, container
+    return container, container
+
+
+CHECKOUT, BUNDLE = _places()
 ENV_VAR = "AIDEV_PO_PRODUCTS_DIR"
-CONFIG = ROOT / "aidev-po.local.json"
+CONFIG = (BUNDLE if BUNDLE.name == ".aidev-po" else CHECKOUT) / "aidev-po.local.json"
 SUGGESTIONS = ["~/aidev-products", "~/Documents/aidev-products", str(CHECKOUT.parent / "aidev-products")]
 
 README = """# Products

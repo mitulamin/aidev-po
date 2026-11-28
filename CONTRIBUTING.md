@@ -6,14 +6,14 @@ Open a pull request against `main`. Keep changes small and focused, and keep fil
 
 By contributing, you agree your contribution is licensed on the same split as the repo. This is not legal advice. The detail is in [NOTICE.md](NOTICE.md).
 
-- Scripts, schemas and workflow tooling are under GPL-3.0 ([LICENSE](LICENSE)).
-- Writing outside `templates/` is under CC BY-SA 4.0 ([LICENSE-CONTENT](LICENSE-CONTENT)). That covers docs, examples and the root markdown files.
-- Everything under `templates/`, including the agent, skill and command sources, is MIT ([templates/LICENSE](templates/LICENSE)). That is what bootstrap installs as the agent texts.
+- Repo-only scripts, tests and workflow tooling are under GPL-3.0 ([LICENSE](LICENSE)).
+- The documentation site and root markdown are under CC BY-SA 4.0 ([LICENSE-CONTENT](LICENSE-CONTENT)).
+- Everything under `templates/` is MIT ([templates/LICENSE](templates/LICENSE)). That is everything bootstrap installs, including the runtime scripts, schemas, reference docs and worked example.
 - Do not add material you cannot license that way. Borrowed files keep their own licence and attribution.
 
 ## Products are private by default
 
-Never commit real product work to this repo. Products live in a separate git repo you own, outside this checkout (its path is recorded in the gitignored `aidev-po.local.json`). See [docs/products-repo.md](docs/products-repo.md). The worked example lives in `examples/`, and only an example written for this purpose, with nothing confidential in it, belongs there.
+Never commit real product work to this repo. Products live in a separate git repo you own, outside this checkout (its path is recorded in the gitignored `aidev-po.local.json`). See [docs/products-repo.md](docs/products-repo.md). The worked example lives in `templates/examples/`, and only an example written for this purpose, with nothing confidential in it, belongs there.
 
 ## Generated files
 

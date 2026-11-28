@@ -29,13 +29,13 @@ jobs:
       - name: Generated .cursor/ is up to date
         run: python scripts/build-agents.py --check
       - name: Fixture products repo passes the trace check
-        run: python scripts/traces.py check --all --repo tests/fixtures/products-repo
+        run: python templates/scripts/traces.py check --all --repo tests/fixtures/products-repo
       - name: Worked example passes the trace, register and scorecard checks
         run: |
-          python scripts/traces.py check --all --repo examples
-          for f in examples/*/.po/register.jsonl; do python scripts/register.py check --register "$f"; done
-          python scripts/scorecard.py check --repo examples
-          python scripts/traces.py open-feedback --all --repo examples
+          python templates/scripts/traces.py check --all --repo templates/examples
+          for f in templates/examples/*/.po/register.jsonl; do python templates/scripts/register.py check --register "$f"; done
+          python templates/scripts/scorecard.py check --repo templates/examples
+          python templates/scripts/traces.py open-feedback --all --repo templates/examples
       - name: Tests (including bootstrap - fresh install, add-on to ai-sdlc-loop, second run)
         env:
           AI_SDLC_LOOP_DIR: ${{ github.workspace }}/ai-sdlc-loop

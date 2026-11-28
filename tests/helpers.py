@@ -8,7 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = ROOT / "tests" / "fixtures" / "products-repo"
-sys.path.insert(0, str(ROOT / "scripts"))
+RUNTIME = ROOT / "templates" / "scripts"
+sys.path.insert(0, str(RUNTIME))
 
 
 def copy_fixture():
@@ -19,8 +20,8 @@ def copy_fixture():
 
 
 def run(script, *args, stdin=None):
-    """Run scripts/<script> with args; return (exit code, stdout, stderr)."""
-    out = subprocess.run([sys.executable, str(ROOT / "scripts" / script), *map(str, args)],
+    """Run templates/scripts/<script> with args; return (exit code, stdout, stderr)."""
+    out = subprocess.run([sys.executable, str(RUNTIME / script), *map(str, args)],
                          input=stdin, capture_output=True, text=True, cwd=ROOT)
     return out.returncode, out.stdout, out.stderr
 

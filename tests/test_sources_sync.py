@@ -6,7 +6,7 @@ from helpers import ROOT
 
 
 def schema(name):
-    return json.loads((ROOT / "schemas" / name).read_text(encoding="utf-8"))
+    return json.loads((ROOT / "templates" / "schemas" / name).read_text(encoding="utf-8"))
 
 
 def text(rel):

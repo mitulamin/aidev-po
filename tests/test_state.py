@@ -9,9 +9,9 @@ try:
 except ImportError:
     jsonschema = None
 
-SCHEMA = ROOT / "schemas" / "product-state.schema.json"
+SCHEMA = ROOT / "templates" / "schemas" / "product-state.schema.json"
 TEMPLATE = ROOT / "templates" / "product-state.example.json"
-EXAMPLE = ROOT / "examples" / "tool-library-loans" / ".po" / "state.json"
+EXAMPLE = ROOT / "templates" / "examples" / "tool-library-loans" / ".po" / "state.json"
 
 
 def load(path):

@@ -17,7 +17,7 @@ layout_class: landing
 </section>
 
 <div class="notice" markdown="1">
-**Status.** Schemas are drafts: the shared register, plus trace, feedback, attribution, rerun, ledger and scorecard. The learning loop adds `/po-feedback`, `/po-rerun-from` and `/po-retro`, and the agents `tracer`, `learn-producer` and `learn-reviewer`. A worked example, a fictional demo and not a real client product, is in [examples/](https://github.com/mitulamin/aidev-po/tree/main/examples).
+**Status.** Schemas are drafts: the shared register, plus trace, feedback, attribution, rerun, ledger and scorecard. The learning loop adds `/po-feedback`, `/po-rerun-from` and `/po-retro`, and the agents `tracer`, `learn-producer` and `learn-reviewer`. A worked example, a fictional demo and not a real client product, is in [templates/examples/](https://github.com/mitulamin/aidev-po/tree/main/templates/examples).
 </div>
 
 <section class="lp-section" aria-labelledby="why">
@@ -92,5 +92,5 @@ What the design rests on, with sources.
 
 ## Licences {#licences}
 
-What bootstrap installs from `templates/` (the agents, skills, rules and stage templates) is MIT. Scripts and schemas stay GPL-3.0. Docs and examples stay CC BY-SA 4.0. Your products repo is yours and is not covered. Detail in [NOTICE.md](https://github.com/mitulamin/aidev-po/blob/main/NOTICE.md).
+Everything bootstrap installs comes from `templates/` and is MIT, including the runtime scripts, schemas, reference docs and worked example. Repo-only tooling stays GPL-3.0. The documentation site stays CC BY-SA 4.0. Your products repo is yours. Detail in [NOTICE.md](https://github.com/mitulamin/aidev-po/blob/main/NOTICE.md).
 </section>

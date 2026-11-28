@@ -43,8 +43,19 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-SCHEMAS = ROOT / "schemas"
+def _places():
+    """(checkout, bundle). See products-dir.py. Schemas live in the bundle (templates/ or .aidev-po/)."""
+    scripts = Path(__file__).resolve().parent
+    container = scripts.parent
+    if container.name == ".aidev-po":
+        return container.parent, container
+    if container.name == "templates":
+        return container.parent, container
+    return container, container
+
+
+CHECKOUT, BUNDLE = _places()
+SCHEMAS = BUNDLE / "schemas" if BUNDLE.name in {".aidev-po", "templates"} else CHECKOUT / "schemas"
 PO = ".po"
 FILES = {
     "trace": "traces.jsonl",
@@ -88,7 +99,7 @@ def products_repo(arg=None):
     """The products repo: --repo if given, else what scripts/products-dir.py reports."""
     if arg:
         return Path(arg).expanduser().resolve()
-    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "products-dir.py"), "--json"],
+    out = subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "products-dir.py"), "--json"],
                          capture_output=True, text=True)
     if out.returncode != 0:
         raise SystemExit(f"scripts/products-dir.py failed: {out.stderr.strip()}")
@@ -566,7 +577,7 @@ def cmd_new_run(args):
 
 
 def git(*args):
-    out = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
+    out = subprocess.run(["git", "-C", str(CHECKOUT), *args], capture_output=True, text=True)
     return out.stdout.strip() if out.returncode == 0 else None
 
 
@@ -581,10 +592,10 @@ def cmd_versions_installed(args):
     """Versions when this script was installed by scripts/bootstrap.sh: every file is stamped with the
     aidev-po commit recorded in .aidev-po/install.json, since there is no git history to ask."""
     try:
-        sha = json.loads((ROOT / "install.json").read_text(encoding="utf-8"))["source"]["sha"][:7]
+        sha = json.loads((BUNDLE / "install.json").read_text(encoding="utf-8"))["source"]["sha"][:7]
     except (OSError, ValueError, KeyError):
         sha = "unknown"
-    skills_dir = ROOT.parent / ".cursor" / "skills"
+    skills_dir = CHECKOUT / ".cursor" / "skills"
     names = [s for s in (args.skills or "").split(",") if s] or sorted(
         p.name for p in skills_dir.iterdir() if (p / "SKILL.md").exists())
     for name in names:
@@ -592,7 +603,7 @@ def cmd_versions_installed(args):
             raise SystemExit(f"no skill or command named {name!r}")
     templates = [t for t in (args.templates or "").split(",") if t]
     for rel in templates:
-        if not (ROOT / "templates" / rel).exists():
+        if not (BUNDLE / "templates" / rel).exists():
             raise SystemExit(f"no template templates/{rel}")
     print(json.dumps({"aidev_po": sha, "skill_versions": {n: sha for n in names},
                       "template_versions": {t: sha for t in templates}}, indent=2))
@@ -600,10 +611,10 @@ def cmd_versions_installed(args):
 
 
 def cmd_versions(args):
-    if ROOT.name == ".aidev-po":
+    if BUNDLE.name == ".aidev-po":
         return cmd_versions_installed(args)
-    skills_dir, templates_dir = ROOT / "templates" / "skills", ROOT / "templates"
-    commands_dir = ROOT / "templates" / "commands"
+    skills_dir, templates_dir = CHECKOUT / "templates" / "skills", CHECKOUT / "templates"
+    commands_dir = CHECKOUT / "templates" / "commands"
     names = [s for s in (args.skills or "").split(",") if s] or sorted(
         p.name for p in skills_dir.iterdir() if (p / "SKILL.md").exists())
     skills = {}

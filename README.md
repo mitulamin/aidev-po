@@ -17,7 +17,7 @@ Browse the docs site: [https://mitulamin.github.io/aidev-po/](https://mitulamin.
 
 Schemas in [schemas/](schemas/) are drafts: the shared register, plus trace, feedback, attribution, rerun, ledger and scorecard. The learning loop adds the commands `/po-feedback`, `/po-rerun-from` and `/po-retro`, and the agents `tracer`, `learn-producer` and `learn-reviewer`.
 
-A worked example is in [examples/](examples/): a fictional tool-library products repo that runs the stages and the learning loop end to end. It is a demo, not a real client product.
+A worked example is in [templates/examples/](templates/examples/): a fictional tool-library products repo that runs the stages and the learning loop end to end. It is a demo, not a real client product.
 
 ## What it aims to do
 
@@ -70,12 +70,11 @@ If none is set up, `po` says so and suggests `~/aidev-products`, `~/Documents/ai
 
 | Path | What |
 |------|------|
-| `templates/` | MIT texts bootstrap installs: agents, skills, commands, the Cursor rule, and stage templates |
+| `templates/` | Everything bootstrap installs, MIT: agents, skills, commands, the rule, stage templates, runtime scripts, schemas, two docs, the worked example |
 | `.cursor/` | Generated from `templates/` by `python3 scripts/build-agents.py` (MIT) |
-| `schemas/` | JSON Schemas (drafts): register, trace, feedback, attribution, rerun, ledger, scorecard and product state |
-| `scripts/` | Tooling |
-| `docs/` | The documentation site (GitHub Pages, Markdown) |
-| `examples/` | The one worked example, a fictional demo (not live products) |
+| `scripts/` | Repo-only tooling (GPL-3.0): bootstrap, the installer, `build-agents.py`, `check-schemas.py` |
+| `docs/` | The documentation site (GitHub Pages, Markdown), CC BY-SA 4.0, not copied into projects |
+| `templates/examples/` | The one worked example, a fictional demo (not live products), MIT because bootstrap copies it |
 
 Your products repo is not part of this checkout.
 
@@ -83,13 +82,11 @@ Your products repo is not part of this checkout.
 
 Same split as ai-sdlc-loop. This is not legal advice; the detail is in [NOTICE.md](NOTICE.md).
 
-What bootstrap installs from `templates/` into your project (the agents, skills, rules and stage templates) is **MIT**, copyright Shravi Limited / Mitul Amin ([templates/LICENSE](templates/LICENSE)).
+Everything bootstrap installs into a project comes from `templates/` and is **MIT**, copyright Shravi Limited / Mitul Amin ([templates/LICENSE](templates/LICENSE)). That includes the agents, skills, rules, stage templates, runtime scripts, schemas, the two reference docs and the worked example.
 
 - `templates/` and the generated `.cursor/`: MIT
-- Code outside that (`scripts/`, `schemas/`, `tests/`, workflows): GPL-3.0, [LICENSE](LICENSE)
-- Writing outside that (`docs/`, the logo, `examples/`, root markdown): CC BY-SA 4.0, [LICENSE-CONTENT](LICENSE-CONTENT), credited to Shravi Limited and contributors
+- Repo-only tooling that bootstrap does not copy (`scripts/bootstrap.sh`, `scripts/new-project.sh`, `scripts/install-harness.py`, `scripts/build-agents.py`, `scripts/check-schemas.py`, `tests/`, workflows): GPL-3.0, [LICENSE](LICENSE)
+- The documentation site and other writing that bootstrap does not copy (`docs/`, the logo, root markdown): CC BY-SA 4.0, [LICENSE-CONTENT](LICENSE-CONTENT), credited to Shravi Limited and contributors
 - Your products repo is yours and is not covered by any of these.
-
-Bootstrap also copies the runtime scripts and schemas (GPL-3.0) and two docs plus the worked example (CC BY-SA 4.0) so the agents can run. Those copies are not MIT. The agent texts are.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.

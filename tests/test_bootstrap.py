@@ -532,7 +532,6 @@ class Safety(BootstrapCase):
         self.assertEqual(self.new_project(target)[0], 0)
         for rel in (
             ".aidev-po/LICENSE",
-            ".aidev-po/LICENSE-CONTENT",
             ".aidev-po/NOTICE.md",
             ".aidev-po/templates/LICENSE",
             ".aidev-po/examples/tool-library-loans/01-idea.md",
@@ -542,12 +541,14 @@ class Safety(BootstrapCase):
             self.assertTrue(path.is_file(), rel)
             self.assertFalse(path.is_symlink(), rel)
         self.assertEqual((target / ".aidev-po/examples/tool-library-loans/01-idea.md").read_bytes(),
-                         (ROOT / "examples/tool-library-loans/01-idea.md").read_bytes())
+                         (ROOT / "templates/examples/tool-library-loans/01-idea.md").read_bytes())
         notice = (target / ".aidev-po/NOTICE.md").read_text()
-        self.assertIn("The agent texts installed in this project are MIT", notice)
-        self.assertIn("GPL-3.0", notice)
-        self.assertIn("CC BY-SA 4.0", notice)
-        self.assertIn("Shravi Limited / Mitul Amin", (target / ".aidev-po" / "templates" / "LICENSE").read_text())
+        self.assertIn("Everything aidev-po installed in this project is under the MIT licence", notice)
+        self.assertNotIn("GPL-3.0", notice)
+        self.assertNotIn("CC BY-SA", notice)
+        self.assertIn("Shravi Limited / Mitul Amin", (target / ".aidev-po" / "LICENSE").read_text())
+        self.assertEqual((target / ".aidev-po" / "LICENSE").read_bytes(), (ROOT / "templates" / "LICENSE").read_bytes())
+        self.assertFalse((target / ".aidev-po" / "LICENSE-CONTENT").exists())
         self.assertFalse((target / ".aidev-po" / "templates" / "agents").exists())
         self.assertNotIn("github.com/mitulamin/aidev-po", (target / ".aidev-po/docs/products-repo.md").read_text())
         retro = (target / ".cursor/skills/po-retro/SKILL.md").read_text()
@@ -576,6 +577,25 @@ class Safety(BootstrapCase):
                 continue
             if rel.startswith((".cursor/", ".aidev-po/")):
                 self.assertNotIn(b"github.com/mitulamin/aidev-po", path.read_bytes(), rel)
+
+    def test_every_installed_file_comes_from_templates(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("install_harness", INSTALL)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        inst = mod.Installer("cursor")
+        files = inst.plan()
+        self.assertEqual(set(files), set(inst.sources))
+        templates = (ROOT / "templates").resolve()
+        for dest, src in inst.sources.items():
+            self.assertTrue(src.startswith("templates/"), (dest, src))
+            path = (ROOT / src).resolve()
+            self.assertTrue(path.is_file(), src)
+            self.assertTrue(path.is_relative_to(templates), src)
+        target = self.tmp / "from-templates"
+        self.assertEqual(self.new_project(target)[0], 0)
+        installed = {rel for rel in snapshot(target) if not rel.startswith(".git")}
+        self.assertEqual(installed - {".aidev-po/install.json"}, set(inst.sources))
 
     def test_installed_scripts_run_from_the_project(self):
         project = self.tmp / "project"
