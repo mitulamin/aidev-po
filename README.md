@@ -70,9 +70,8 @@ If none is set up, `po` says so and suggests `~/aidev-products`, `~/Documents/ai
 
 | Path | What |
 |------|------|
-| `agents/`, `skills/`, `commands/` | Sources |
-| `.cursor/` | Generated from the sources by `python3 scripts/build-agents.py` |
-| `templates/` | Copyable stage and config templates (MIT) |
+| `templates/` | MIT texts bootstrap installs: agents, skills, commands, the Cursor rule, and stage templates |
+| `.cursor/` | Generated from `templates/` by `python3 scripts/build-agents.py` (MIT) |
 | `schemas/` | JSON Schemas (drafts): register, trace, feedback, attribution, rerun, ledger, scorecard and product state |
 | `scripts/` | Tooling |
 | `docs/` | The documentation site (GitHub Pages, Markdown) |
@@ -84,9 +83,13 @@ Your products repo is not part of this checkout.
 
 Same split as ai-sdlc-loop. This is not legal advice; the detail is in [NOTICE.md](NOTICE.md).
 
-- Code (`scripts/`, `schemas/`, `tests/`, workflows): GPL-3.0, [LICENSE](LICENSE)
-- Writing and site content (agents, skills, commands, docs, the logo, examples, root markdown): CC BY-SA 4.0, [LICENSE-CONTENT](LICENSE-CONTENT), credited to Shravi Limited and contributors
-- `templates/`: MIT, [templates/LICENSE](templates/LICENSE)
+What bootstrap installs from `templates/` into your project (the agents, skills, rules and stage templates) is **MIT**, copyright Shravi Limited / Mitul Amin ([templates/LICENSE](templates/LICENSE)).
+
+- `templates/` and the generated `.cursor/`: MIT
+- Code outside that (`scripts/`, `schemas/`, `tests/`, workflows): GPL-3.0, [LICENSE](LICENSE)
+- Writing outside that (`docs/`, the logo, `examples/`, root markdown): CC BY-SA 4.0, [LICENSE-CONTENT](LICENSE-CONTENT), credited to Shravi Limited and contributors
 - Your products repo is yours and is not covered by any of these.
+
+Bootstrap also copies the runtime scripts and schemas (GPL-3.0) and two docs plus the worked example (CC BY-SA 4.0) so the agents can run. Those copies are not MIT. The agent texts are.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.

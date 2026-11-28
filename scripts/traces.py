@@ -602,15 +602,16 @@ def cmd_versions_installed(args):
 def cmd_versions(args):
     if ROOT.name == ".aidev-po":
         return cmd_versions_installed(args)
-    skills_dir, templates_dir = ROOT / "skills", ROOT / "templates"
+    skills_dir, templates_dir = ROOT / "templates" / "skills", ROOT / "templates"
+    commands_dir = ROOT / "templates" / "commands"
     names = [s for s in (args.skills or "").split(",") if s] or sorted(
         p.name for p in skills_dir.iterdir() if (p / "SKILL.md").exists())
     skills = {}
     for name in names:
-        if name.startswith("po-") and (ROOT / "commands" / f"{name[3:]}.md").exists():
-            skills[name] = version_of(f"commands/{name[3:]}.md")
+        if name.startswith("po-") and (commands_dir / f"{name[3:]}.md").exists():
+            skills[name] = version_of(f"templates/commands/{name[3:]}.md")
         elif (skills_dir / name / "SKILL.md").exists():
-            skills[name] = version_of(f"skills/{name}")
+            skills[name] = version_of(f"templates/skills/{name}")
         else:
             raise SystemExit(f"no skill or command named {name!r}")
     templates = {}

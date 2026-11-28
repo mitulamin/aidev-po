@@ -10,7 +10,7 @@
       "name": "Cursor",
       "summary": "Cursor editor, CLI and Cloud Agents.",
       "setup": "Install Cursor and sign in.",
-      "source": ".cursor",
+      "source": "templates",
       "agents": {
         "dir": ".cursor/agents",
         "rename": {

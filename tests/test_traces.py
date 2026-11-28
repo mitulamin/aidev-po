@@ -269,11 +269,11 @@ class OpenFeedback(unittest.TestCase):
         self.assertIn("1 rerun(s) not done", out)
 
     def test_continue_uses_catch_up(self):
-        for rel in ("commands/continue.md", "agents/po.md"):
+        for rel in ("templates/commands/continue.md", "templates/agents/po.md"):
             self.assertIn("traces.py open-feedback --catch-up", (ROOT / rel).read_text(), rel)
 
     def test_retro_traces_open_feedback_first(self):
-        text = (ROOT / "commands" / "retro.md").read_text()
+        text = (ROOT / "templates" / "commands" / "retro.md").read_text()
         self.assertIn("traces.py open-feedback", text)
         self.assertLess(text.index("open-feedback"), text.index("**Set up.**"))
 

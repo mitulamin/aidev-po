@@ -14,8 +14,10 @@ Options for the install form:
 
 Standard library only. scripts/new-project.sh calls it. The layout per harness is data/harnesses.json
 (the same shape as ai-sdlc-loop's); the sources are the generated .cursor/ folder, scripts/, schemas/
-and templates/ as they are on disk, so run scripts/build-agents.py first if you changed agents/,
-skills/ or commands/.
+and templates/ as they are on disk. Agent, skill and command texts are read from templates/
+(templates/agents, templates/skills, templates/commands), which is MIT. Run scripts/build-agents.py
+after you change those sources so the checkout's .cursor/ stays in step; the installer renders
+from templates/ itself.
 
 What it writes, all inside <project-dir>:
   .cursor/agents/, .cursor/skills/   the agents, skills and /po-* commands (two agent names are prefixed
@@ -41,6 +43,7 @@ text does not point at the aidev-po checkout to read those texts. Licence texts 
 GPL-3.0 for scripts and schemas, CC BY-SA 4.0 for the writing, MIT for templates and the rule.
 """
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -81,10 +84,10 @@ LOCALISE = (
     ),
     (
         "in the aidev-po checkout, on a new branch `learn/<retro-id>`, make the edit to the source in "
-        "`agents/`, `skills/`, `commands/`, `templates/` or `scripts/`, run `python3 scripts/build-agents.py` "
-        "and the tests, and commit only with the user's OK. The commit message describes the change, never "
-        "the client or product. Never push unless asked; the user opens a pull request to aidev-po if they "
-        "want it upstream.",
+        "`templates/agents/`, `templates/skills/`, `templates/commands/` or `scripts/`, run "
+        "`python3 scripts/build-agents.py` and the tests, and commit only with the user's OK. The commit "
+        "message describes the change, never the client or product. Never push unless asked; the user opens "
+        "a pull request to aidev-po if they want it upstream.",
         "edit the copies installed in this project (`.cursor/agents/`, `.cursor/skills/`, "
         "`.aidev-po/templates/` and `.aidev-po/scripts/`), and commit only with the user's OK. The commit "
         "message describes the change, never the client or product. Never push unless asked. The texts "
@@ -100,16 +103,27 @@ LOCALISE = (
 )
 INSTALLED_NOTICE = """# Licences for the files this install copied
 
-aidev-po copied these files into this project. The copies keep the licences they have in aidev-po. Nothing here relicensed them, and nothing here covers files aidev-po did not install. Your own project files, and your products repo, stay yours.
+The agent texts installed in this project are MIT. That is `.cursor/agents/`, `.cursor/skills/`, `.cursor/rules/aidev-po-bootstrap.mdc` and `.aidev-po/templates/`, copied from aidev-po's `templates/` folder. The licence text is [templates/LICENSE](templates/LICENSE). Copyright Shravi Limited / Mitul Amin.
 
-| Installed paths | Licence | Text |
-|-----------------|---------|------|
-| `.aidev-po/scripts/`, `.aidev-po/schemas/` | GPL-3.0 | [LICENSE](LICENSE) |
-| `.cursor/agents/`, `.cursor/skills/`, `.aidev-po/docs/`, `.aidev-po/examples/` | CC BY-SA 4.0, copyright Shravi Limited and contributors | [LICENSE-CONTENT](LICENSE-CONTENT) |
-| `.aidev-po/templates/`, `.cursor/rules/aidev-po-bootstrap.mdc` | MIT | [templates/LICENSE](templates/LICENSE) |
+These agent texts are not GPL-3.0 and not CC BY-SA 4.0.
 
-`.aidev-po/aidev-po.local.json` (or `AIDEV_PO_PRODUCTS_DIR`) records where your products repo is. It is not used to read the texts above.
+The runtime scripts and schemas copied so those agents can run stay GPL-3.0. The licence text is [LICENSE](LICENSE).
+
+The two docs and the worked example stay CC BY-SA 4.0. The licence text is [LICENSE-CONTENT](LICENSE-CONTENT).
+
+Your own files, and your products repo, are not covered. `.aidev-po/aidev-po.local.json` (or `AIDEV_PO_PRODUCTS_DIR`) only records where that products repo is.
 """
+
+
+def generated_sources():
+    """Agent and skill texts rendered from templates/, before install-only path rewrites."""
+    spec = importlib.util.spec_from_file_location("build_agents", ROOT / "scripts" / "build-agents.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    built, errors = mod.build(rewrite_checkout=False)
+    if errors:
+        raise SystemExit("\n".join(errors))
+    return built
 
 
 def load_harnesses():
@@ -201,7 +215,7 @@ class Installer:
         text = re.sub(rf"(?<![\w/.-])docs/({docs})", rf"{self.shared}/docs/\1", text)
         text = re.sub(r"(?<![\w/.-])examples/", f"{self.shared}/examples/", text)
         text = re.sub(r"(?<![\w/.-])skills/", ".cursor/skills/", text)
-        commands = ROOT / "commands"
+        commands = ROOT / "templates" / "commands"
         if commands.is_dir():
             for path in sorted(commands.glob("*.md")):
                 if path.name == "README.md":
@@ -220,21 +234,19 @@ class Installer:
     def plan(self):
         """{project-relative path: bytes} for everything this harness installs."""
         files = {}
-        src = ROOT / self.h["source"]
         renames = self.h["agents"].get("rename", {})
-        for kind in ("agents", "skills"):
-            base = src / kind
-            if not base.is_dir():
-                raise SystemExit(f"{base} is missing; run scripts/build-agents.py first")
-            for path in sorted(p for p in base.rglob("*") if p.is_file()):
-                rel = path.relative_to(base).as_posix()
-                if kind == "agents":
-                    stem = rel[:-3] if rel.endswith(".md") else rel
-                    rel = renames.get(stem, stem) + rel[len(stem):]
-                data = path.read_bytes()
-                if path.suffix in TEXT_SUFFIXES:
-                    data = self.harness_copy(data.decode("utf-8")).encode("utf-8")
-                files[f"{self.h[kind]['dir']}/{rel}"] = data
+        for rel, content in generated_sources().items():
+            kind, _, rest = rel.partition("/")
+            if kind == "agents":
+                stem = rest[:-3] if rest.endswith(".md") else rest
+                rest = renames.get(stem, stem) + rest[len(stem):]
+            if isinstance(content, str):
+                if Path(rel).suffix in TEXT_SUFFIXES:
+                    content = self.harness_copy(content)
+                data = content.encode("utf-8")
+            else:
+                data = content
+            files[f"{self.h[kind]['dir']}/{rest}"] = data
         rules = self.h["rules"]
         rule = (ROOT / rules["template"]).read_text(encoding="utf-8")
         files[f"{rules['dir']}/{rules['file']}"] = rule.encode("utf-8")
@@ -245,7 +257,7 @@ class Installer:
         for sub in ("schemas", "templates"):
             for path in sorted(p for p in (ROOT / sub).rglob("*") if p.is_file()):
                 rel = path.relative_to(ROOT / sub).as_posix()
-                if sub == "templates" and rel.startswith("bootstrap/"):
+                if sub == "templates" and rel.startswith(("bootstrap/", "agents/", "skills/", "commands/")):
                     continue
                 # Copy bytes, including through a source symlink, and never store a link.
                 files[f"{self.shared}/{sub}/{rel}"] = path.read_bytes()

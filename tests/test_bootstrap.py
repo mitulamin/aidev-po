@@ -512,6 +512,21 @@ class Safety(BootstrapCase):
         self.assertIn(".cursor/agents/po.md", err)
         self.assertEqual(snapshot(target), after_edit)
 
+    def test_an_unedited_agent_from_an_older_install_is_updated_by_hash(self):
+        project = self.tmp / "upgrade-agent"
+        self.assertEqual(self.new_project(project)[0], 0)
+        agent = project / ".cursor" / "agents" / "po.md"
+        old = "older po\n"
+        agent.write_text(old)
+        manifest_path = project / ".aidev-po" / "install.json"
+        manifest = json.loads(manifest_path.read_text())
+        manifest["files"][".cursor/agents/po.md"] = hashlib.sha256(old.encode()).hexdigest()
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+        code, _, err = self.new_project(project, "--yes")
+        self.assertEqual(code, 0, err)
+        self.assertNotEqual(agent.read_text(), old)
+        self.assertIn("name: po", agent.read_text())
+
     def test_installed_copy_contains_the_texts_and_their_licences(self):
         target = self.tmp / "standalone"
         self.assertEqual(self.new_project(target)[0], 0)
@@ -529,9 +544,11 @@ class Safety(BootstrapCase):
         self.assertEqual((target / ".aidev-po/examples/tool-library-loans/01-idea.md").read_bytes(),
                          (ROOT / "examples/tool-library-loans/01-idea.md").read_bytes())
         notice = (target / ".aidev-po/NOTICE.md").read_text()
+        self.assertIn("The agent texts installed in this project are MIT", notice)
         self.assertIn("GPL-3.0", notice)
         self.assertIn("CC BY-SA 4.0", notice)
-        self.assertIn("MIT", notice)
+        self.assertIn("Shravi Limited / Mitul Amin", (target / ".aidev-po" / "templates" / "LICENSE").read_text())
+        self.assertFalse((target / ".aidev-po" / "templates" / "agents").exists())
         self.assertNotIn("github.com/mitulamin/aidev-po", (target / ".aidev-po/docs/products-repo.md").read_text())
         retro = (target / ".cursor/skills/po-retro/SKILL.md").read_text()
         self.assertIn(".aidev-po/examples/", retro)

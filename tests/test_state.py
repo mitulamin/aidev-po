@@ -28,10 +28,10 @@ class Depth(unittest.TestCase):
             self.assertIn(load(path).get("depth"), ("thin", "full"), path)
 
     def test_po_writes_depth_and_puts_it_in_briefs(self):
-        po = (ROOT / "agents" / "po.md").read_text(encoding="utf-8")
+        po = (ROOT / "templates" / "agents" / "po.md").read_text(encoding="utf-8")
         self.assertIn("`depth` set to the agreed choice", po)
         self.assertIn("Depth from `.po/state.json`", po)
-        for rel in ("agents/fsd-producer.md", "agents/fsd-reviewer.md"):
+        for rel in ("templates/agents/fsd-producer.md", "templates/agents/fsd-reviewer.md"):
             self.assertIn("depth", (ROOT / rel).read_text(encoding="utf-8"), rel)
 
     def test_template_note_is_neutral(self):

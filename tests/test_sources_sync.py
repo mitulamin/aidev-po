@@ -15,26 +15,26 @@ def text(rel):
 
 class Sync(unittest.TestCase):
     def test_trace_records_lists_every_item_type(self):
-        skill = text("skills/trace-records/SKILL.md")
+        skill = text("templates/skills/trace-records/SKILL.md")
         for name, prefix in schema("trace.schema.json")["x-item-types"].items():
             self.assertIn(f"{name}: {prefix}", skill)
 
     def test_nine_categories_everywhere(self):
         cats = schema("feedback.schema.json")["x-categories"]
         self.assertEqual(len(cats), 9)
-        for rel in ("skills/feedback-intake/SKILL.md", "templates/learning/feedback-comment.md"):
+        for rel in ("templates/skills/feedback-intake/SKILL.md", "templates/learning/feedback-comment.md"):
             body = text(rel)
             for c in cats:
                 self.assertIn(f"`{c}`", body, rel)
 
     def test_tracer_lists_every_cause(self):
-        body = text("agents/tracer.md")
+        body = text("templates/agents/tracer.md")
         for c in schema("attribution.schema.json")["x-causes"]:
             self.assertIn(f"`{c}`", body)
 
     def test_no_pull_request_leftovers(self):
         markers = ("PR 3", "arrive in later pull requests", "Lock Sheet", "run_summary_for_pr3")
-        for folder in ("agents", "commands", "skills", "templates", "docs"):
+        for folder in ("templates", "docs"):
             for path in (ROOT / folder).rglob("*.md"):
                 body = path.read_text(encoding="utf-8")
                 for m in markers:

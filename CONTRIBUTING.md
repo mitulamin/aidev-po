@@ -7,8 +7,8 @@ Open a pull request against `main`. Keep changes small and focused, and keep fil
 By contributing, you agree your contribution is licensed on the same split as the repo. This is not legal advice. The detail is in [NOTICE.md](NOTICE.md).
 
 - Scripts, schemas and workflow tooling are under GPL-3.0 ([LICENSE](LICENSE)).
-- Writing is under CC BY-SA 4.0 ([LICENSE-CONTENT](LICENSE-CONTENT)). That covers agent, skill and command sources, docs, examples and the root markdown files.
-- Everything under `templates/` is MIT ([templates/LICENSE](templates/LICENSE)).
+- Writing outside `templates/` is under CC BY-SA 4.0 ([LICENSE-CONTENT](LICENSE-CONTENT)). That covers docs, examples and the root markdown files.
+- Everything under `templates/`, including the agent, skill and command sources, is MIT ([templates/LICENSE](templates/LICENSE)). That is what bootstrap installs as the agent texts.
 - Do not add material you cannot license that way. Borrowed files keep their own licence and attribution.
 
 ## Products are private by default
@@ -17,7 +17,7 @@ Never commit real product work to this repo. Products live in a separate git rep
 
 ## Generated files
 
-`.cursor/` is generated. Edit the sources in `agents/`, `skills/` and `commands/`, then run:
+`.cursor/` is generated. Edit the sources in `templates/agents/`, `templates/skills/` and `templates/commands/`, then run:
 
 ```
 python3 scripts/build-agents.py

@@ -23,7 +23,7 @@ Turn the attributions below (including any traced at the start of this retro for
 
 - Ledger: `<products repo>/.po/ledger.jsonl` (earlier edits, including rejected ones)
 - Repeat causes: `causes` in `<products repo>/.po/scorecard.json`
-- aidev-po sources you may propose to change: `agents/`, `skills/`, `commands/`, `templates/`, `scripts/`
+- aidev-po sources you may propose to change: `templates/agents/`, `templates/skills/`, `templates/commands/`, `scripts/`
 - Client preferences: `<products repo>/.po/preferences.md`
 
 ## Write
