@@ -92,5 +92,5 @@ What the design rests on, with sources.
 
 ## Licences {#licences}
 
-Code (scripts, schemas, workflows) is GPL-3.0, writing (agents, skills, commands, docs, examples) is CC BY-SA 4.0, and `templates/` is MIT. Your products repo is yours and is not covered. Detail in [NOTICE.md](https://github.com/mitulamin/aidev-po/blob/main/NOTICE.md).
+What bootstrap installs from `templates/` (the agents, skills, rules and stage templates) is MIT. Scripts and schemas stay GPL-3.0. Docs and examples stay CC BY-SA 4.0. Your products repo is yours and is not covered. Detail in [NOTICE.md](https://github.com/mitulamin/aidev-po/blob/main/NOTICE.md).
 </section>

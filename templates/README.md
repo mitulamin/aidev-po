@@ -1,6 +1,8 @@
 # templates
 
-Files meant to be copied into your own product folders or config. Everything here is MIT ([LICENSE](LICENSE)).
+Everything in this folder is MIT ([LICENSE](LICENSE)), copyright Shravi Limited / Mitul Amin.
+
+In the aidev-po repository, `agents/`, `skills/` and `commands/` here are the sources `scripts/build-agents.py` turns into `.cursor/`. Bootstrap installs those as `.cursor/` agents and skills, and installs the stage templates below as `.aidev-po/templates/`. Those installed texts are MIT. The `agents/`, `skills/` and `commands/` folders themselves are not copied into a project.
 
 Every stage template assigns stable IDs (`IDEA-NNN`, `AUD-NNN`, `ACT-NNN`, `SYS-NNN`, `SCP-NNN`, `WKS-NNN`, `PRS-NNN`, `FSD-NNN`, `US-NNN`, `REQ-NNN`, `NFR-NNN`, `AC-NNN`, `DEC-NNN`, `PARK-NNN`) and reserves trace metadata (`TRACE_RESERVE` comments and `Upstream IDs` / `Evidence Tag` columns) for the learning loop.
 

@@ -15,7 +15,7 @@ cd aidev-po
 
 Optional: `python3 -m pip install jsonschema`. The scripts need only Python 3; with `jsonschema` installed, `traces.py check`, `scorecard.py check` and `check-schemas.py` also validate every line against its schema in `schemas/`. Without it they still run and say the schema checks were skipped.
 
-The generated agents in `.cursor/` are committed, so there is nothing to build to use it. (Only if you change a source in `agents/`, `skills/` or `commands/`, run `python3 scripts/build-agents.py`.)
+The generated agents in `.cursor/` are committed, so there is nothing to build to use it. (Only if you change a source in `templates/agents/`, `templates/skills/` or `templates/commands/`, run `python3 scripts/build-agents.py`.)
 
 Want `po` inside a project of your own, next to other tools such as ai-sdlc-loop? Run `./scripts/bootstrap.sh` instead; see [Bootstrap](bootstrap.md).
 

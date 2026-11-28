@@ -73,15 +73,15 @@ Two agents are installed under a different name: `learn-producer` and `learn-rev
 
 ## Licences of the copy
 
-The install does not change any licence. GitHub shows this repository as GPL-3.0 because that is the licence of the code. The files the installer copies are not all under one licence:
+The agent texts installed into the project are MIT. They are copied from `templates/` in this repository (agents, skills, commands, the Cursor rule and the stage templates). Copyright Shravi Limited / Mitul Amin. The text is `.aidev-po/templates/LICENSE`.
 
 | Copied files | Licence |
 |--------------|---------|
-| `.aidev-po/scripts/`, `.aidev-po/schemas/` | GPL-3.0 ([LICENSE](https://github.com/mitulamin/aidev-po/blob/main/LICENSE) in this repository; the text is copied to `.aidev-po/LICENSE`) |
-| `.cursor/agents/`, `.cursor/skills/`, `.aidev-po/docs/`, `.aidev-po/examples/` | CC BY-SA 4.0, copyright Shravi Limited and contributors (copied to `.aidev-po/LICENSE-CONTENT`) |
-| `.aidev-po/templates/`, `.cursor/rules/aidev-po-bootstrap.mdc` | MIT (copied to `.aidev-po/templates/LICENSE`) |
+| `.cursor/agents/`, `.cursor/skills/`, `.cursor/rules/aidev-po-bootstrap.mdc`, `.aidev-po/templates/` | MIT |
+| `.aidev-po/scripts/`, `.aidev-po/schemas/` | GPL-3.0, the same as `scripts/` and `schemas/` in this repository (copied to `.aidev-po/LICENSE`) |
+| `.aidev-po/docs/`, `.aidev-po/examples/` | CC BY-SA 4.0 (copied to `.aidev-po/LICENSE-CONTENT`) |
 
-`.aidev-po/NOTICE.md` in the project states the same split. Making every copied text MIT would need those files relicensed in aidev-po first. This install does not do that.
+`.aidev-po/NOTICE.md` states the same split. The manifest at `.aidev-po/install.json` stays `drop-in-registration/1`.
 
 ## How it registers
 
