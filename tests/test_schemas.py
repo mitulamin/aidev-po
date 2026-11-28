@@ -19,7 +19,7 @@ FILES = {
 
 
 def validator(name):
-    schema = json.loads((ROOT / "schemas" / name).read_text(encoding="utf-8"))
+    schema = json.loads((ROOT / "templates" / "schemas" / name).read_text(encoding="utf-8"))
     return jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker())
 
 
@@ -52,7 +52,7 @@ class Rejects(unittest.TestCase):
         fb = self.first("feedback.jsonl")
         self.assertFalse(v.is_valid(dict(fb, category="typo")))
         self.assertFalse(v.is_valid(dict(fb, severity="P4")))
-        schema = json.loads((ROOT / "schemas" / "feedback.schema.json").read_text())
+        schema = json.loads((ROOT / "templates" / "schemas" / "feedback.schema.json").read_text())
         self.assertEqual(len(schema["properties"]["category"]["enum"]), 9)
         self.assertEqual(sorted(schema["properties"]["category"]["enum"]), sorted(schema["x-categories"]))
 
@@ -68,7 +68,7 @@ class Rejects(unittest.TestCase):
         at = self.first("attributions.jsonl")
         self.assertFalse(v.is_valid(dict(at, cause="bad-luck")))
         self.assertFalse(v.is_valid(dict(at, confidence=1.5)))
-        schema = json.loads((ROOT / "schemas" / "attribution.schema.json").read_text())
+        schema = json.loads((ROOT / "templates" / "schemas" / "attribution.schema.json").read_text())
         self.assertEqual(sorted(schema["$defs"]["cause"]["enum"]), sorted(schema["x-causes"]))
 
     def test_register_feedback_needs_record(self):
@@ -93,7 +93,7 @@ class RegisterScript(unittest.TestCase):
     def test_types_match_schema(self):
         import importlib
         register = importlib.import_module("register")
-        schema = json.loads((ROOT / "schemas" / "register.schema.json").read_text(encoding="utf-8"))
+        schema = json.loads((ROOT / "templates" / "schemas" / "register.schema.json").read_text(encoding="utf-8"))
         self.assertEqual(list(register.TYPES), schema["$defs"]["declare"]["properties"]["type"]["enum"])
 
 

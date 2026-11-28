@@ -17,27 +17,24 @@ Do not replace or edit `LICENSE` without a deliberate decision.
 
 `tests/vendor/ai-sdlc-loop/` holds unchanged copies of two files from [ai-sdlc-loop](https://github.com/mitulamin/ai-sdlc-loop), which uses the same licence split: `scripts/register.py` (GPL-3.0) and `data/agent-contract.json` (CC BY-SA 4.0, as ai-sdlc-loop licenses its data files). Its README records the pin.
 
-## CC BY-SA 4.0 (writing)
+## CC BY-SA 4.0 (writing that is not installed)
 
-The text is in [LICENSE-CONTENT](LICENSE-CONTENT). It covers markdown and other writing outside `templates/`:
+The text is in [LICENSE-CONTENT](LICENSE-CONTENT). It covers markdown and other writing that bootstrap does not copy into a project:
 
-- `docs/`
-- `examples/`
+- `docs/` (the documentation site, including its copies of the products-repo and decisions pages)
 - `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, and this file
 
-Each file is under one licence. `.cursor/` is not in this list: it is generated from `templates/` and is MIT.
+The logo and site assets under `docs/` are the same. `.cursor/` is not in this list: it is generated from `templates/` and is MIT.
 
 ## Logo and site assets
 
 The aidev-po logo (the Lens mark in `docs/assets/aidev-po.svg`, its PNG exports and `docs/favicon.ico`) and the rest of the `docs/` site content are CC BY-SA 4.0, copyright Shravi Limited and contributors. Credit them if you reuse the logo or the writing.
 
-## MIT (what is installed into your project)
+## MIT (everything installed into a project)
 
-The text is in [templates/LICENSE](templates/LICENSE), copyright Shravi Limited / Mitul Amin. It covers everything under `templates/`: the agent, skill and command sources (`templates/agents/`, `templates/skills/`, `templates/commands/`), the Cursor rule in `templates/bootstrap/`, and the stage templates. `.cursor/` is generated from those sources and is MIT as well.
+The text is in [templates/LICENSE](templates/LICENSE), copyright Shravi Limited / Mitul Amin. It covers everything under `templates/`: agents, skills, commands, the Cursor rule, stage templates, the runtime scripts (`templates/scripts/`), the schemas (`templates/schemas/`), the two reference docs (`templates/docs/`) and the worked example (`templates/examples/`). `.cursor/` is generated from those sources and is MIT as well.
 
-Bootstrap copies those texts into a project. The agents, skills, rules and stage templates in that project are MIT. They are not GPL-3.0 and not CC BY-SA 4.0.
-
-Bootstrap also copies the runtime scripts and schemas, which stay GPL-3.0, and two docs plus the worked example, which stay CC BY-SA 4.0, so the agents can run without this checkout. Those copies keep the licence of the files outside `templates/`. The notice written at `.aidev-po/NOTICE.md` says the same thing.
+Bootstrap copies only from `templates/`. Everything it installs is MIT. The notice it writes at `.aidev-po/NOTICE.md` says so. Repo-only tooling outside `templates/` is not installed and is not MIT.
 
 ## Your products are yours
 

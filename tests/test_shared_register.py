@@ -20,7 +20,7 @@ except ImportError:
 
 VENDOR = ROOT / "tests" / "vendor" / "ai-sdlc-loop"
 BACK = ROOT / "tests" / "fixtures" / "ai-sdlc-loop" / "register-back.jsonl"
-REGISTERS = sorted(ROOT.glob("examples/*/.po/register.jsonl")) + sorted(FIXTURE.glob("*/.po/register.jsonl"))
+REGISTERS = sorted(ROOT.glob("templates/examples/*/.po/register.jsonl")) + sorted(FIXTURE.glob("*/.po/register.jsonl"))
 CONTRACT = json.loads((VENDOR / "data" / "agent-contract.json").read_text(encoding="utf-8"))
 REG = CONTRACT["register"]
 EXT = REG.get("extensions", {}).get("aidev-po", {})
@@ -63,7 +63,7 @@ class AidevPoRegisterPassesAiSdlcLoop(unittest.TestCase):
                 base.write_text("".join(json.dumps(r) + "\n" for r in lines), encoding="utf-8")
                 code, out = sdlc_check(base, vendor)
                 self.assertEqual(code, 0, f"{path.relative_to(ROOT)} baseline lines: {out}")
-            code, _ = sdlc_check(ROOT / "examples" / "tool-library-loans" / ".po" / "register.jsonl", vendor)
+            code, _ = sdlc_check(ROOT / "templates" / "examples" / "tool-library-loans" / ".po" / "register.jsonl", vendor)
             self.assertNotEqual(code, 0, "decision lines should need the extension")
         finally:
             shutil.rmtree(tmp)
@@ -78,7 +78,7 @@ class AiSdlcLoopRegisterPassesAidevPo(unittest.TestCase):
 
     @unittest.skipIf(jsonschema is None, "jsonschema not installed")
     def test_lines_written_by_ai_sdlc_loop_match_the_schema(self):
-        schema = json.loads((ROOT / "schemas" / "register.schema.json").read_text(encoding="utf-8"))
+        schema = json.loads((ROOT / "templates" / "schemas" / "register.schema.json").read_text(encoding="utf-8"))
         v = jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker())
         for n, rec in enumerate(read_jsonl(BACK), 1):
             self.assertEqual([e.message for e in v.iter_errors(rec)], [], f"line {n}")
@@ -158,7 +158,7 @@ class OneTaxonomy(unittest.TestCase):
         self.assertTrue(set(REG["types"]) <= set(register.BLOCK_TYPES))
 
     def test_schema_matches(self):
-        schema = json.loads((ROOT / "schemas" / "register.schema.json").read_text(encoding="utf-8"))
+        schema = json.loads((ROOT / "templates" / "schemas" / "register.schema.json").read_text(encoding="utf-8"))
         d = schema["$defs"]
         self.assertEqual(d["declare"]["properties"]["type"]["enum"], REG["types"] + list(EXT["types"]))
         self.assertEqual(d["status"]["enum"], REG["statuses"]["values"] + list(EXT["statuses"]))

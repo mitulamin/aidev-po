@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+SCHEMAS = ROOT / "templates" / "schemas"
 REQUIRED = ("$schema", "$id", "title", "x-status")
 STATUSES = {"draft", "stub", "stable"}
 
@@ -37,7 +38,7 @@ REGISTER_BAD = [
 
 def main():
     errors = []
-    schemas = sorted((ROOT / "schemas").glob("*.schema.json"))
+    schemas = sorted(SCHEMAS.glob("*.schema.json"))
     if not schemas:
         errors.append("schemas/: no *.schema.json files")
     loaded = {}

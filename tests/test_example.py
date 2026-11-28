@@ -9,7 +9,7 @@ try:
 except ImportError:
     jsonschema = None
 
-EXAMPLES = ROOT / "examples"
+EXAMPLES = ROOT / "templates" / "examples"
 PRODUCTS = sorted(p for p in EXAMPLES.iterdir() if p.is_dir() and not p.name.startswith("."))
 FILES = {
     "traces.jsonl": "trace.schema.json",
@@ -21,7 +21,7 @@ FILES = {
 
 
 def validator(name):
-    schema = json.loads((ROOT / "schemas" / name).read_text(encoding="utf-8"))
+    schema = json.loads((ROOT / "templates" / "schemas" / name).read_text(encoding="utf-8"))
     return jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker())
 
 

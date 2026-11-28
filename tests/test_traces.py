@@ -320,7 +320,7 @@ class Resolver(unittest.TestCase):
         import subprocess
         import sys
         env = dict(os.environ, AIDEV_PO_PRODUCTS_DIR=str(FIXTURE))
-        out = subprocess.run([sys.executable, str(traces.ROOT / "scripts" / "traces.py"), "check", "--product", "team-rota"],
+        out = subprocess.run([sys.executable, str(ROOT / "templates" / "scripts" / "traces.py"), "check", "--product", "team-rota"],
                              capture_output=True, text=True, env=env)
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertIn("team-rota: ok", out.stdout)
