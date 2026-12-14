@@ -192,7 +192,7 @@ What aidev-po takes from this: five is a guide, not a fixed count (Serrat), so b
 ### Sibling project
 
 - [ai-sdlc-loop](https://github.com/mitulamin/ai-sdlc-loop), GitHub. `SDLC`, producer plus reviewer, register, Learn phase, scorecard.
-- [ai-sdlc-loop `SDLC`](https://github.com/mitulamin/ai-sdlc-loop/blob/main/agents/coordinator.md), GitHub.
+- [ai-sdlc-loop `SDLC`](https://github.com/mitulamin/ai-sdlc-loop/blob/main/agents/SDLC.md), GitHub.
 - [ai-sdlc-loop /retro command](https://github.com/mitulamin/ai-sdlc-loop/blob/main/commands/retro.md), GitHub.
 - [ai-sdlc-loop learn-producer](https://github.com/mitulamin/ai-sdlc-loop/blob/main/agents/learn-producer.md), GitHub.
 - [ai-sdlc-loop testing the skills (scorecard rules)](https://github.com/mitulamin/ai-sdlc-loop/blob/main/guides/developer/testing-the-skills.md), GitHub.
