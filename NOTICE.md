@@ -22,7 +22,7 @@ Do not replace or edit `LICENSE` without a deliberate decision.
 The text is in [LICENSE-CONTENT](LICENSE-CONTENT). It covers markdown and other writing that bootstrap does not copy into a project:
 
 - `docs/` (the documentation site, including its copies of the products-repo and decisions pages)
-- `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, and this file
+- `README.md`, `AGENTS.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, and this file
 
 The logo and site assets under `docs/` are the same. `.cursor/` is not in this list: it is generated from `templates/` and is MIT.
 

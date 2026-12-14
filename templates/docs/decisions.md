@@ -66,7 +66,7 @@ Feedback severities (P0 to P3), evidence tags and item IDs are not register fiel
 
 ### Why
 
-The handoff is only as good as what crosses it. Locked decisions have to reach ai-sdlc-loop's coordinator in a form its tools read, and engineering's questions about the spec have to come back to the product owner in a form aidev-po's tools read. Two near-identical formats with different field names break both directions for no gain. A shared baseline with a named, optional extension keeps each tool free to add what it needs without forking the format.
+The handoff is only as good as what crosses it. Locked decisions have to reach ai-sdlc-loop's `SDLC` in a form its tools read, and engineering's questions about the spec have to come back to the product owner in a form aidev-po's tools read. Two near-identical formats with different field names break both directions for no gain. A shared baseline with a named, optional extension keeps each tool free to add what it needs without forking the format.
 
 ### Follow-up
 

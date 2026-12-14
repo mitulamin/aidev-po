@@ -9,9 +9,10 @@ Usage:
                                            folder, run git init and make an initial commit with a short README.md
                                            and .gitignore. No remote is added.
 
-Standard library only. Products live in a separate git repo outside the aidev-po checkout,
-one per client or team. There is no default location; the user chooses one once. Where the
-products repo is, first match wins:
+Standard library only. Products live in a git repo the requester chose: usually a separate
+products repo outside the aidev-po checkout, one per client or team, or, when they chose that,
+the bootstrapped project repo itself. There is no default location; the user chooses one once.
+Where the products repo is, first match wins:
 
   1. the AIDEV_PO_PRODUCTS_DIR environment variable (overrides the recorded path)
   2. "products_dir" in aidev-po.local.json at the repo root (gitignored)
@@ -23,9 +24,10 @@ pushes: a remote is a separate question `po` asks afterwards (see docs/products-
 includes `gh`, whether the GitHub CLI is ready (installed and signed in), for that question.
 
 A relative path is resolved from the aidev-po root (the project folder, when bootstrap installed it); ~ is expanded. `--set` records the resolved
-absolute path. It refuses any path inside the aidev-po checkout, including the checkout itself.
-When `--init` has to make the initial commit, it first checks that git user.name and user.email
-are set, and records nothing if either is missing.
+absolute path. From the aidev-po tool checkout it refuses any path inside that checkout, including
+the checkout itself. From a bootstrapped project it may record the project or a folder in it, so a
+spec can live in that project when the requester chose that. When `--init` has to make the initial
+commit, it first checks that git user.name and user.email are set, and records nothing if either is missing.
 
 state is one of:
   unconfigured no path is set
@@ -58,6 +60,7 @@ def _places():
 
 
 CHECKOUT, BUNDLE = _places()
+INSTALLED = BUNDLE.name == ".aidev-po"
 ENV_VAR = "AIDEV_PO_PRODUCTS_DIR"
 CONFIG = (BUNDLE if BUNDLE.name == ".aidev-po" else CHECKOUT) / "aidev-po.local.json"
 SUGGESTIONS = ["~/aidev-products", "~/Documents/aidev-products", str(CHECKOUT.parent / "aidev-products")]
@@ -183,8 +186,8 @@ def initial_commit(path):
 
 def record(raw, init):
     path = expand(raw).resolve()
-    if inside_checkout(path):
-        raise SystemExit(f"{path} is inside the aidev-po checkout or project ({CHECKOUT.resolve()}); "
+    if not INSTALLED and inside_checkout(path):
+        raise SystemExit(f"{path} is inside the aidev-po checkout ({CHECKOUT.resolve()}); "
                          "choose a folder outside it, such as ~/aidev-products")
     if path.exists() and not path.is_dir():
         raise SystemExit(f"{path} exists and is not a folder")

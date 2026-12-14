@@ -4,7 +4,9 @@ title: Your products repo
 
 # Your products repo
 
-aidev-po is the tooling. Your product work (ideas, audiences, registers, decisions, workshops, the FSD) lives somewhere else: a **separate git repo that you own, outside the aidev-po checkout, private by default**. This keeps client work out of a public repo and gives it its own history.
+aidev-po is the tooling. Your product work (ideas, audiences, registers, decisions, workshops, the FSD) lives in the repo chosen for that work. The usual home is a **separate git repo that you own, outside the aidev-po checkout, private by default**, with one folder per product. This keeps client work out of a public repo and gives it its own history.
+
+Before a spec or other deliverable is written for new work, `po` settles which repo it goes in. If the request does not name one, `po` asks and waits. The options, recommendation first, are: a new private repo for this work, bootstrapped with aidev-po's bootstrap script, with the spec as its first PR; an existing repo the requester names; or this products repo, as a product folder. `po` does not pick a repo because it is the subject of the work, the one the environment lists, or the one used last. The chosen repo is recorded as a decision and restated in the PR or reply that delivers the spec. A new project's spec may be committed into the bootstrapped project repo itself when that was the choice.
 
 One products repo per client or team. Each product is a folder in it:
 
@@ -84,7 +86,7 @@ First match wins. `python3 scripts/products-dir.py` reports what it found.
 
 After that, `po` uses the recorded path on every run and does not ask again. To move to another products repo, run `--set` with the new path or set the environment variable.
 
-A relative path is resolved from the aidev-po root and `~` is expanded; `--set` records the resolved absolute path. `--set` refuses any path inside the aidev-po checkout, not just the checkout root. `products/` at the root is still gitignored as a safety net.
+A relative path is resolved from the aidev-po root and `~` is expanded; `--set` records the resolved absolute path. From the aidev-po tool checkout, `--set` refuses any path inside that checkout, not just the checkout root. From a bootstrapped project it may record the project, or a folder in it, when that is the chosen home for the spec. `products/` at the root is still gitignored as a safety net.
 
 Why not a default inside the checkout? A repo inside a repo is easy to commit by mistake, `git clone` into a non-empty folder fails, and one checkout of aidev-po then ties you to one client. Outside, each products repo stands alone.
 

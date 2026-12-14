@@ -4,7 +4,7 @@ title: Bootstrap
 
 # Bootstrap: put aidev-po in a project
 
-`scripts/bootstrap.sh` installs aidev-po into a project for Cursor. It is the sibling of [ai-sdlc-loop's bootstrap](https://mitulamin.github.io/ai-sdlc-loop/use.html): the same script names, the same environment-variable skip for the questions, the same layout of a `data/harnesses.json` and an `install-harness.py`, and the same promises. It differs in one important way: it can also add aidev-po to a project that already has files, such as one set up with ai-sdlc-loop, without changing any of them. It asks before it does that.
+`scripts/bootstrap.sh` installs aidev-po into a project for Cursor. It is the sibling of [ai-sdlc-loop's bootstrap](https://mitulamin.github.io/ai-sdlc-loop/use.html): the same script names, the same environment-variable skip for the questions, the same layout of a `data/harnesses.json` and an `install-harness.py`, and the same promises. It differs in one important way: it can also add aidev-po to a project that already has files, such as one set up with ai-sdlc-loop. Files already there stay as they are, except `AGENTS.md`, which only gains aidev-po's marked sections. It asks before it does that.
 
 You do not need it to try aidev-po. Cloning the repo and running `/po-start` in it still works ([Quick start](quick-start.md)). Use bootstrap when you want `po` available inside a project of your own, next to other tools.
 
@@ -49,7 +49,7 @@ Two checks run on every route: the wizard, a folder argument, the environment va
 |--------|--------------|
 | Does not exist | The folder is created (parents included). `git init` runs unless you answered no or passed `--no-git-init`. Only aidev-po is installed. |
 | Exists and is empty | Same `git init` rule, unless it is already a repository. Only aidev-po is installed. |
-| Has files | It stops unless you answered yes or passed `--yes` (or set `AIDEV_PO_BOOTSTRAP_YES`). Then aidev-po is added alongside. Nothing already there is changed, reordered or overwritten. `git init` runs only when the folder is not already a repository and you did not pass `--no-git-init`. |
+| Has files | It stops unless you answered yes or passed `--yes` (or set `AIDEV_PO_BOOTSTRAP_YES`). Then aidev-po is added alongside. Existing files stay as they are, except `AGENTS.md`, which only gains aidev-po's marked sections. `git init` runs only when the folder is not already a repository and you did not pass `--no-git-init`. |
 
 It never puts the project inside the aidev-po checkout. It never creates a GitHub repository, adds a remote, commits or pushes.
 
@@ -61,13 +61,14 @@ All of it inside the target, as ordinary files. Nothing is a symlink, and the in
 |------|------|
 | `.cursor/agents/` | `po`, the producers and reviewers, `evidence-auditor`, `challenger`, `tracer`. |
 | `.cursor/skills/` | The skills and the `/po-*` commands (Cursor treats commands as skills). |
-| `.cursor/rules/aidev-po-bootstrap.mdc` | A short always-on rule that points the agent at `po`. This is aidev-po's registration in Cursor's rules layer. |
+| `.cursor/rules/aidev-po-bootstrap.mdc` | A short always-on rule that defers to the routing in `AGENTS.md` and points product-definition work at `po`. This is aidev-po's registration in Cursor's rules layer. |
 | `.aidev-po/scripts/`, `schemas/`, `templates/`, `docs/`, `examples/` | The scripts, schemas, templates and two reference pages the agents run, and the worked example, copied in full. |
 | `.aidev-po/LICENSE`, `LICENSE-CONTENT`, `NOTICE.md`, `templates/LICENSE` | The licence texts that already apply to those copies. See [Licences of the copy](#licences-of-the-copy). |
 | `.aidev-po/install.json` | The registration manifest: the tool, the aidev-po commit it came from, and every file written with its SHA-256. The commit recorded there is how an installed `traces.py versions` stamps a run. It is not fetched to read the texts. |
 | `.aidev-po/.gitignore` | Keeps `.aidev-po/aidev-po.local.json` (where your products repo is, on this machine) out of the project's git. |
+| `AGENTS.md` | Created with aidev-po's marked sections when the file is missing. When it already exists, only missing aidev-po sections are appended. Each section is wrapped in `<!-- aidev-po:begin <section-id> -->` ... `<!-- aidev-po:end <section-id> -->`. One section states the routing: aidev-discovery leads discovery; aidev-po (agent `po`) leads product definition and specs; ai-sdlc-loop (agent `SDLC`) leads plan, build, test and ship. The always-on Cursor rule defers to that routing. |
 
-It never writes MCP configuration, hooks, editor or Cursor settings, or `AGENTS.md`, and it never touches `.ai-sdlc/`, including `.ai-sdlc/register.jsonl`.
+It never writes MCP configuration, hooks, or editor or Cursor settings, and it never touches `.ai-sdlc/`, including `.ai-sdlc/register.jsonl`. It never edits, reorders or removes text in `AGENTS.md` outside aidev-po's markers, and it never duplicates a section. Re-running is a no-op for those sections.
 
 Two agents are installed under a different name: `learn-producer` and `learn-reviewer` become `po-learn-producer` and `po-learn-reviewer`, because ai-sdlc-loop installs agents with the first two names. The rename is always applied, so that either tool can be installed first.
 
@@ -77,14 +78,14 @@ Everything installed into the project is MIT. It is copied from `templates/` in 
 
 ## How it registers
 
-Registration is a drop-in: aidev-po owns the files above and edits no file it did not create. There is no shared registry file to merge into, so there is nothing of another tool's to overwrite or reorder, and the order of installation does not matter.
+Registration is a drop-in: aidev-po owns the files it writes under `.cursor/` and `.aidev-po/`. `AGENTS.md` is shared. Each tool owns marked sections; aidev-po appends only the sections whose begin markers are missing. There is no shared registry file to merge into, so there is nothing of another tool's to overwrite or reorder, and the order of installation does not matter.
 
 Before it writes, it recognises other tools that are already registered, and says so (`Found ai-sdlc-loop already registered here ... Left untouched.`). Two formats are recognised:
 
 - **legacy**: how ai-sdlc-loop registers today. Its always-on rule `.cursor/rules/ai-sdlc-bootstrap.mdc`, its `.ai-sdlc/` folder, or agents carrying its "Installed from ai-sdlc-loop" comment.
 - **manifest**: a top-level `.<tool>/install.json` that names its tool. This is the format aidev-po itself uses (`convention: drop-in-registration/1`).
 
-Recognising is for the message and for the tests; the guarantee that nothing of theirs changes comes from what aidev-po writes: only its own files, and it refuses to overwrite any existing file it did not write.
+Recognising is for the message and for the tests; the guarantee that nothing of theirs changes comes from what aidev-po writes: only its own files, plus additive marked sections in `AGENTS.md`. It refuses to overwrite any existing file it did not write.
 
 ## Running it again
 
@@ -96,7 +97,7 @@ Run it twice from the same checkout, with the folder confirmed the second time, 
 
 ## Your products are separate
 
-The project you bootstrap is not your products repo. Products live in a separate git repo that you own, outside the project, as before ([Your products repo](products-repo.md)). When installed, `products-dir.py` treats the whole project folder as the checkout it must stay out of: it refuses to record the project, or a folder inside it, as the products repo. The recorded path goes in `.aidev-po/aidev-po.local.json` (gitignored), and `AIDEV_PO_PRODUCTS_DIR` still overrides it. The `../aidev-products` suggestion is next to the project.
+The project you bootstrap is not automatically your products repo. Product work usually lives in a separate git repo that you own, outside the project ([Your products repo](products-repo.md)). When the requester chooses the bootstrapped project as the home for a new spec, that project may hold the spec as its first PR. When installed, `products-dir.py` still refuses the aidev-po *tool* checkout. From the project it may record the project, or a folder in it, when that is the chosen home. The recorded path goes in `.aidev-po/aidev-po.local.json` (gitignored), and `AIDEV_PO_PRODUCTS_DIR` still overrides it. The `../aidev-products` suggestion is next to the project.
 
 That pointer is only where your products live. The agent, skill, rule, template and script texts are the copies in the project. The pointer is not used to read them.
 

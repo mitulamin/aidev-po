@@ -21,7 +21,7 @@ Want `po` inside a project of your own, next to other tools such as ai-sdlc-loop
 
 ## 2. Set up your products repo
 
-Your product work does not live in aidev-po. It lives in a **separate git repo that you own, outside the aidev-po checkout, private by default**, one per client or team.
+Your product work does not live in aidev-po. Before writing a spec, `po` settles which repo it goes in: a new private project repo (spec as the first PR), an existing repo you name, or a folder in the products repo. The products repo is a **separate git repo that you own, outside the aidev-po checkout, private by default**, one per client or team.
 
 You do not need to do this by hand. The first time you run `po` with nothing configured, it says so and suggests a location: `~/aidev-products`, `~/Documents/aidev-products`, or `../aidev-products` (next to the checkout). You pick one, and `po`:
 
@@ -75,7 +75,7 @@ Use `/po-feedback` on anything that is wrong, or comment on the artefact in a pu
 
 ## 7. Hand off
 
-When the FSD gate PR is approved, hand it to ai-sdlc-loop as the brief for planning. See [How it fits](how-it-fits.md).
+When the FSD gate PR is approved, hand it to `SDLC` as the brief for planning. See [How it fits](how-it-fits.md).
 
 ## See a worked example
 

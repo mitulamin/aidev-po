@@ -2,8 +2,8 @@
 # Bootstrap: install aidev-po into a project for Cursor. Run it from inside your checkout of aidev-po.
 # It asks where the project is (or should be) and what to call it. A project that does not exist
 # yet is created with a plain git init; a project that already has files, such as one set up with
-# ai-sdlc-loop, gets aidev-po added alongside, and nothing already there is changed. Running it
-# again changes nothing.
+# ai-sdlc-loop, gets aidev-po added alongside. Existing files stay as they are, except AGENTS.md,
+# which only gains this tool's marked sections. Running it again changes nothing.
 #
 # Before you start, you need:
 #   - Python 3 (this script checks for it and does not install it)
@@ -57,8 +57,9 @@ ai-sdlc-loop, you are asked "There are files in <dir>. Are you sure you want
 me to work in this folder? [y/N]" before anything is written. On a
 non-interactive run (no terminal, a folder argument, or the environment
 variables) pass --yes or set AIDEV_PO_BOOTSTRAP_YES=1, or it stops. Nothing
-already there is changed, reordered or overwritten, and AGENTS.md, .ai-sdlc/,
-MCP configuration, hooks and editor settings are never touched. A file
+already there is changed, reordered or overwritten. AGENTS.md only gains aidev-po's
+marked sections; .ai-sdlc/, MCP configuration, hooks and editor settings are never
+touched. A file
 aidev-po itself installed that you have edited stops the run: it names those
 files and writes nothing. Run it again, once you have confirmed the folder,
 and an unedited install changes nothing.

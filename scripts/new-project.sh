@@ -35,8 +35,10 @@ reordering or overwriting their files. It does not ask questions.
                          A folder that is already a repository is left on its current branch.
 
 Running it again is safe once --yes is passed: files already up to date are skipped and nothing changes.
-It never writes MCP configuration, hooks, editor settings or AGENTS.md, never adds a git
-remote, and never commits. Nothing is written outside <target-dir>.
+It never writes MCP configuration, hooks or editor settings, never adds a git
+remote, and never commits. AGENTS.md is created or given only aidev-po's marked
+sections; other text in that file is left byte-for-byte as it was. Nothing is
+written outside <target-dir>.
 
 Harnesses (default: $default_harness; layouts in data/harnesses.json):
 EOF

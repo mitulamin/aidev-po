@@ -8,6 +8,12 @@ This file is the plain-markdown entry point. Cursor reads it as an always-on rul
 
 `po` is the coordinator. Its source is [agents/po.md](agents/po.md); Cursor loads the generated copy in `.cursor/agents/`. Start with `/po-start`, or just tell the agent to act as `po`.
 
+Work is routed across sibling tools: aidev-discovery leads discovery; aidev-po (agent `po`) leads product definition and specs; ai-sdlc-loop (agent `SDLC`) leads plan, build, test and ship. Follow the tool that owns the current request.
+
+## Target repo
+
+Before you write a spec or any other deliverable for new work, settle which repo it goes in. If the request does not name one, ask the requester and wait for the answer before writing anything. Offer these options, with your recommendation first: (1) a new repo for this work (suggest a name; private by default), bootstrapped with aidev-po's bootstrap script, with the spec as its first PR; (2) an existing repo the requester names; (3) the products repo, as a product folder. Never pick a repo because it is the subject of the work, the one your environment lists, or the one you used last. Record the chosen repo as a decision and restate it in the PR or reply that delivers the spec. A new project's spec may be committed into the bootstrapped project repo itself, as its first PR, when the requester chooses that.
+
 ## Stages
 
 Every product moves through the same stages, in order:
@@ -90,7 +96,7 @@ The products repo is the user's, and `po` treats it that way.
 | `tests/` | Tests for the scripts, a fictional fixture products repo at `tests/fixtures/products-repo/`, and ai-sdlc-loop's register checker vendored in `tests/vendor/ai-sdlc-loop/` for the shared-register test. `python3 -m unittest discover -s tests -t tests` |
 | `docs/` | Documentation site (Markdown, GitHub Pages from `/docs`): philosophy, how it fits, method, stages, learning loop, products repo, quick start, research. |
 | `templates/examples/` | One worked example, laid out as a products repo: `templates/examples/tool-library-loans/` and `templates/examples/.po/` (ledger, scorecard, preferences, one retro). CI checks its traces, register and scorecard. Not live products. MIT, because bootstrap copies it. |
-| `LICENSE`, `LICENSE-CONTENT`, `templates/LICENSE`, `NOTICE.md` | GPL-3.0 for repo-only scripts, `tests/` and `.github/workflows/`; CC BY-SA 4.0 for the docs site and root markdown; MIT for everything under `templates/` and the generated `.cursor/` files. Everything bootstrap installs is MIT. |
+| `LICENSE`, `LICENSE-CONTENT`, `templates/LICENSE`, `NOTICE.md` | GPL-3.0 for repo-only scripts, `tests/` and `.github/workflows/`; CC BY-SA 4.0 for the docs site and root markdown, including `CHANGELOG.md`; MIT for everything under `templates/` and the generated `.cursor/` files. Everything bootstrap installs is MIT. |
 | (outside this checkout) | The user's products repo. `python3 templates/scripts/products-dir.py` reads `AIDEV_PO_PRODUCTS_DIR`, otherwise `products_dir` in gitignored `aidev-po.local.json`. There is no default path in this checkout. `.gitignore` ignores `/products/` and `/aidev-po.local.json`; `/products/` is only a safety net. |
 
 ## Learning loop

@@ -71,6 +71,17 @@ class ProductsDir(unittest.TestCase):
             self.assertIn("inside the aidev-po checkout", err)
             self.assertIsNone(self.recorded(), path)
 
+    def test_installed_project_may_record_itself(self):
+        project = self.tmp / "bootstrapped"
+        script_dir = project / ".aidev-po" / "scripts"
+        script_dir.mkdir(parents=True)
+        shutil.copy(ROOT / "templates" / "scripts" / "products-dir.py", script_dir / "products-dir.py")
+        out = subprocess.run([sys.executable, str(script_dir / "products-dir.py"), "--set", str(project)],
+                             capture_output=True, text=True, cwd=project, env=self.env())
+        self.assertEqual(out.returncode, 0, out.stderr)
+        recorded = json.loads((project / ".aidev-po" / "aidev-po.local.json").read_text())["products_dir"]
+        self.assertEqual(recorded, str(project))
+
     def test_records_resolved_absolute_path(self):
         code, _, err = self.run_script("--set", "../aidev-products")
         self.assertEqual(code, 0, err)

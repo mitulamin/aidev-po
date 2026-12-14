@@ -25,10 +25,14 @@ What it writes, all inside <project-dir>:
   .cursor/rules/aidev-po-bootstrap.mdc   the always-on pointer, aidev-po's registration in Cursor's rules layer
   .aidev-po/                         the scripts, schemas and templates the agents run, install.json (the
                                      registration manifest: every file written, with its hash), .gitignore
+  AGENTS.md                          this tool's marked sections, created or appended; never a rewrite of
+                                     anyone else's text
 
-How it registers. Registration is a drop-in: aidev-po owns the files above and edits no file it did not
-create. There is no shared registry file to merge into, so it does not matter which tool is installed
-first. It never touches AGENTS.md, .ai-sdlc/ (the register included), another tool's rule, agent or skill,
+How it registers. Registration is a drop-in: aidev-po owns the files above. AGENTS.md is additive:
+each tool owns sections wrapped in `<!-- aidev-po:begin <section-id> -->` ... `<!-- aidev-po:end <section-id> -->`.
+Missing aidev-po sections are appended. Text outside those markers is never edited, reordered or removed.
+There is no shared registry file to merge into, so it does not matter which tool is installed first.
+It never touches .ai-sdlc/ (the register included), another tool's rule, agent or skill,
 MCP configuration, hooks, or editor settings.
 
 Idempotent. A file that is already there with the same bytes is skipped. A file aidev-po wrote earlier
@@ -64,6 +68,12 @@ SDLC_PROVENANCE = "<!-- Installed from ai-sdlc-loop"
 RENAME_SKIP_AFTER = "ai-sdlc-loop's "
 TEXT_SUFFIXES = {".md", ".mdc"}
 SOURCE_NOTICE_URL = "https://github.com/mitulamin/aidev-po/blob/main/NOTICE.md"
+AGENTS_TEMPLATE = ROOT / "templates" / "bootstrap" / "AGENTS.md"
+SECTION_RE = re.compile(
+    r"<!-- aidev-po:begin ([a-z0-9-]+) -->.*?<!-- aidev-po:end \1 -->",
+    re.S,
+)
+BEGIN_RE = re.compile(r"<!-- aidev-po:begin ([a-z0-9-]+) -->")
 # Installed copies read the texts in the project. These replacements run before path rewriting.
 LOCALISE = (
     ("outside the `aidev-po` checkout", "outside this project"),
@@ -148,6 +158,9 @@ def detect_tools(project):
     coordinator = project / ".cursor/agents/coordinator.md"
     if coordinator.is_file() and SDLC_PROVENANCE in coordinator.read_text(encoding="utf-8", errors="replace"):
         evidence.append(".cursor/agents/coordinator.md")
+    sdlc = project / ".cursor/agents/SDLC.md"
+    if sdlc.is_file() and SDLC_PROVENANCE in sdlc.read_text(encoding="utf-8", errors="replace"):
+        evidence.append(".cursor/agents/SDLC.md")
     if evidence:
         found.append({"tool": "ai-sdlc-loop", "format": "legacy", "evidence": evidence})
     for manifest in sorted(project.glob(f".*/{MANIFEST}")):
@@ -303,6 +316,41 @@ class Installer:
         return (json.dumps(doc, indent=2) + "\n").encode("utf-8")
 
 
+def tool_sections():
+    """Ordered (section-id, marked text) from templates/bootstrap/AGENTS.md."""
+    text = AGENTS_TEMPLATE.read_text(encoding="utf-8")
+    sections = [(m.group(1), m.group(0).rstrip() + "\n") for m in SECTION_RE.finditer(text)]
+    if not sections:
+        raise SystemExit(f"{AGENTS_TEMPLATE} has no aidev-po sections")
+    ids = [sid for sid, _ in sections]
+    if len(ids) != len(set(ids)):
+        raise SystemExit(f"{AGENTS_TEMPLATE} repeats a section id")
+    return sections
+
+
+def merge_agents_md(project):
+    """Return bytes to write for AGENTS.md, or None when a re-run is a no-op.
+
+    Creates the file with this tool's sections when it does not exist. When it exists, appends
+    only the sections whose begin markers are missing. Never edits text outside this tool's markers.
+    """
+    sections = tool_sections()
+    path = Path(project) / "AGENTS.md"
+    if path.exists() and not path.is_file():
+        raise SystemExit("AGENTS.md exists and is not a file, so I have changed nothing.")
+    if not path.exists():
+        return "".join(block if block.endswith("\n") else block + "\n" for _, block in sections).encode("utf-8")
+    existing = path.read_text(encoding="utf-8")
+    present = set(BEGIN_RE.findall(existing))
+    missing = [block for sid, block in sections if sid not in present]
+    if not missing:
+        return None
+    prefix = existing if existing.endswith("\n") or existing == "" else existing + "\n"
+    if prefix and not prefix.endswith("\n\n"):
+        prefix += "\n"
+    return (prefix + "\n".join(block.rstrip("\n") for block in missing) + "\n").encode("utf-8")
+
+
 def read_manifest(project, shared):
     path = project / shared / MANIFEST
     if not path.is_file():
@@ -352,6 +400,15 @@ def install(project, harness_id, overlay=None):
             edited.append(rel)
         else:
             clashes.append(rel)
+    agents_path = root / "AGENTS.md"
+    agents_bytes = None
+    if agents_path.is_symlink() or (agents_path.exists() and not agents_path.is_file()):
+        clashes.append("AGENTS.md")
+    elif not clashes:
+        try:
+            agents_bytes = merge_agents_md(root)
+        except UnicodeDecodeError:
+            raise SystemExit("AGENTS.md is not valid UTF-8, so I have changed nothing.")
     if edited or clashes:
         parts = []
         if edited:
@@ -371,6 +428,11 @@ def install(project, harness_id, overlay=None):
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
+    if agents_bytes is not None:
+        agents_path.write_bytes(agents_bytes)
+        writes["AGENTS.md"] = agents_bytes
+    elif agents_path.is_file():
+        unchanged.append("AGENTS.md")
     for rel in stale:
         (root / rel).unlink()
     return inst, {"written": sorted(writes), "unchanged": unchanged, "removed": stale, "others": others}
