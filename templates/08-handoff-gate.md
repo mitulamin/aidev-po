@@ -4,7 +4,8 @@
 - **Target Engineering Repo**: `<owner/repo or TBD>`
 - **Source FSD**: `08-fsd.md`
 - **Register**: `.po/register.jsonl`
-- **Handoff Target**: `ai-sdlc-loop` coordinator (`/plan`)
+- **Chosen repo**: `<the repo recorded for this work>`
+- **Handoff Target**: `ai-sdlc-loop` `SDLC` (`/plan`)
 <!-- TRACE_RESERVE: item_id_prefix=HND; trace_file=.po/traces.jsonl; fields=item_id,run,stage,agent,step,skill_versions,template_versions,upstream_ids,evidence_tag,register_refs -->
 
 ## 1. Handoff Readiness Gate

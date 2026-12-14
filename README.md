@@ -58,11 +58,11 @@ The scripts need only Python 3. With `jsonschema` installed they also check each
 
 Open the folder in Cursor and run `/po-start` (every command starts with `/po-`: `/po-continue`, `/po-gate`, `/po-idea` to `/po-fsd`, and `/po-feedback`, `/po-rerun-from`, `/po-retro` for the learning loop), or tell your agent to follow [AGENTS.md](AGENTS.md) and act as `po`. `po` finds your products repo, lists your products, and asks whether to continue one or start a new one. Full steps in [docs/quick-start.md](docs/quick-start.md).
 
-To install aidev-po into a project of your own, a new one or one that already uses ai-sdlc-loop, run `./scripts/bootstrap.sh [project-folder]`. A folder that already has files is confirmed first (`--yes` when you are not asked). It adds aidev-po alongside whatever is there and changes nothing that is already there; running it again changes nothing. See [docs/bootstrap.md](docs/bootstrap.md).
+To install aidev-po into a project of your own, a new one or one that already uses ai-sdlc-loop, run `./scripts/bootstrap.sh [project-folder]`. A folder that already has files is confirmed first (`--yes` when you are not asked). It adds aidev-po alongside whatever is there. Existing files stay as they are; `AGENTS.md` only gains aidev-po's marked sections. Running it again changes nothing. See [docs/bootstrap.md](docs/bootstrap.md).
 
 ## Your products live in their own repo
 
-Product work does not live here. It lives in a **separate git repo that you own, always outside this checkout, private by default**, one per client or team. There is no default location.
+Product work does not live in this checkout. It lives in the repo chosen for that work: a **new private repo**, an **existing repo the requester names**, or a **folder in the products repo** (a separate git repo you own, outside this checkout, private by default, one per client or team). There is no default location. `po` asks if the request does not name one, and records the choice as a decision.
 
 If none is set up, `po` says so and suggests `~/aidev-products`, `~/Documents/aidev-products` or `../aidev-products`. Once you choose, and only with your OK, it runs `git init` with an initial commit holding a short `README.md` and `.gitignore` (no remote), and saves the path in `aidev-po.local.json` (gitignored). `AIDEV_PO_PRODUCTS_DIR` overrides it. It then asks whether you want the repo on GitHub: if you say yes, it creates a **private** repo with `gh repo create <name> --private --source . --push` (or gives you the manual steps); if you say no, nothing else happens and you can add a remote later. `po` commits at stage gates only with your OK each time, and otherwise pushes only when you ask. Details in [docs/products-repo.md](docs/products-repo.md).
 

@@ -118,14 +118,28 @@ class BootstrapCase(unittest.TestCase):
         self.assertTrue((project / ".cursor" / "agents" / "po.md").is_file())
         self.assertTrue((project / ".cursor" / "skills" / "po-start" / "SKILL.md").is_file())
         self.assertTrue((project / ".aidev-po" / "scripts" / "products-dir.py").is_file())
+        self.assertTrue((project / "AGENTS.md").is_file())
+        agents = (project / "AGENTS.md").read_text()
+        for section in ("role", "install"):
+            self.assertEqual(agents.count(f"<!-- aidev-po:begin {section} -->"), 1, section)
+            self.assertEqual(agents.count(f"<!-- aidev-po:end {section} -->"), 1, section)
         for rel, digest in manifest["files"].items():
             self.assertEqual(hashlib.sha256((project / rel).read_bytes()).hexdigest(), digest, rel)
         return manifest
 
-    def assert_untouched(self, before, project):
+    def assert_untouched(self, before, project, skip=()):
         after = snapshot(project)
         for rel, digest in before.items():
+            if rel in skip:
+                continue
             self.assertEqual(after.get(rel), digest, f"{rel} changed or went missing")
+
+    def assert_agents_prefix(self, original, project):
+        after = (Path(project) / "AGENTS.md").read_bytes()
+        self.assertTrue(after.startswith(original), "existing AGENTS.md bytes must stay a prefix")
+        text = after.decode("utf-8")
+        for section in ("role", "install"):
+            self.assertEqual(text.count(f"<!-- aidev-po:begin {section} -->"), 1, section)
 
 
 class FreshInstall(BootstrapCase):
@@ -148,8 +162,8 @@ class FreshInstall(BootstrapCase):
         target = self.tmp / "p"
         self.assertEqual(self.new_project(target)[0], 0)
         top = {p.name for p in target.iterdir()}
-        self.assertEqual(top, {".git", ".cursor", ".aidev-po"})
-        self.assertFalse((target / "AGENTS.md").exists())
+        self.assertEqual(top, {".git", ".cursor", ".aidev-po", "AGENTS.md"})
+        self.assertTrue((target / "AGENTS.md").exists())
         self.assertFalse((target / ".ai-sdlc").exists())
         names = {p.name for p in (target / ".cursor" / "rules").iterdir()}
         self.assertEqual(names, {"aidev-po-bootstrap.mdc"})
@@ -234,10 +248,11 @@ class AddOnToSdlc(BootstrapCase):
         self.assertEqual(code, 0, err)
         self.assertIn("Found ai-sdlc-loop already registered here (legacy format", out)
         self.assertIn("Left untouched", out)
-        self.assert_untouched(before, project)
+        self.assert_untouched(before, project, skip=("AGENTS.md",))
+        self.assert_agents_prefix((FIXTURE / "AGENTS.md").read_bytes(), project)
         self.assert_registered(project)
         after = snapshot(project)
-        self.assertTrue(all(r.startswith((".aidev-po/", ".cursor/")) for r in set(after) - set(before)))
+        self.assertTrue(all(r.startswith((".aidev-po/", ".cursor/")) or r == "AGENTS.md" for r in set(after) - set(before)))
 
     def test_non_empty_folder_without_yes_is_refused(self):
         project = self.tmp / "plain"
@@ -296,10 +311,12 @@ class AddOnToSdlc(BootstrapCase):
         project = self.copy_fixture()
         (project / ".ai-sdlc" / "install.json").write_text(json.dumps({"tool": "ai-sdlc-loop", "files": {}}) + "\n")
         before = snapshot(project)
+        original = (project / "AGENTS.md").read_bytes()
         code, out, _ = self.new_project(project, "--yes")
         self.assertEqual(code, 0)
         self.assertIn("ai-sdlc-loop", out)
-        self.assert_untouched(before, project)
+        self.assert_untouched(before, project, skip=("AGENTS.md",))
+        self.assert_agents_prefix(original, project)
 
     def test_detect(self):
         project = self.copy_fixture()
@@ -319,6 +336,8 @@ class AddOnToSdlc(BootstrapCase):
         for path in sorted(FIXTURE.rglob("*")):
             if path.is_file():
                 rel = path.relative_to(FIXTURE)
+                if rel.as_posix() == "AGENTS.md":
+                    continue
                 self.assertFalse((project / rel).exists(), f"{rel} clashes with an aidev-po file")
                 (project / rel).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy(path, project / rel)
@@ -329,7 +348,7 @@ class AddOnToSdlc(BootstrapCase):
         self.assertIn("Found ai-sdlc-loop", out)
         self.assertEqual(snapshot(project), mid, "the second aidev-po run changed something")
         self.assert_untouched(po_before, project)
-        self.assert_untouched(sdlc, project)
+        self.assert_untouched(sdlc, project, skip=("AGENTS.md",))
 
 
 class Idempotent(BootstrapCase):
@@ -343,7 +362,7 @@ class Idempotent(BootstrapCase):
         self.assertEqual(snapshot(target), before)
         self.assertEqual(mtimes(target), times, "no file was rewritten")
         status = subprocess.run(["git", "-C", target, "status", "--porcelain"], capture_output=True, text=True).stdout
-        self.assertEqual(status.strip().split("\n")[0:2], ["?? .aidev-po/", "?? .cursor/"])
+        self.assertEqual(sorted(status.strip().split("\n")), ["?? .aidev-po/", "?? .cursor/", "?? AGENTS.md"])
 
     def test_second_run_on_an_sdlc_project_is_a_no_op(self):
         project = self.copy_fixture()
@@ -452,16 +471,14 @@ class Safety(BootstrapCase):
         self.assertNotEqual(code, 0)
         self.assertIn("would replace", err)
 
-    def test_products_repo_stays_separate_from_the_project(self):
+    def test_products_repo_may_be_the_bootstrapped_project_when_chosen(self):
         project = self.tmp / "project"
         self.assertEqual(self.new_project(project)[0], 0)
         script = project / ".aidev-po" / "scripts" / "products-dir.py"
-        for bad in (project, project / "products", "."):
-            out = subprocess.run([sys.executable, script, "--set", str(bad)], capture_output=True, text=True,
-                                 cwd=project, env=self.env())
-            self.assertNotEqual(out.returncode, 0, bad)
-            self.assertIn("inside the aidev-po checkout or project", out.stderr)
-        self.assertFalse((project / ".aidev-po" / "aidev-po.local.json").exists())
+        out = subprocess.run([sys.executable, script, "--set", str(project)], capture_output=True, text=True,
+                             cwd=project, env=self.env())
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(json.loads((project / ".aidev-po" / "aidev-po.local.json").read_text())["products_dir"], str(project))
         products = self.tmp / "aidev-products"
         out = subprocess.run([sys.executable, script, "--set", str(products)], capture_output=True, text=True,
                              cwd=project, env=self.env())
@@ -595,7 +612,7 @@ class Safety(BootstrapCase):
         target = self.tmp / "from-templates"
         self.assertEqual(self.new_project(target)[0], 0)
         installed = {rel for rel in snapshot(target) if not rel.startswith(".git")}
-        self.assertEqual(installed - {".aidev-po/install.json"}, set(inst.sources))
+        self.assertEqual(installed - {".aidev-po/install.json", "AGENTS.md"}, set(inst.sources))
 
     def test_installed_scripts_run_from_the_project(self):
         project = self.tmp / "project"
@@ -645,7 +662,8 @@ class Wizard(BootstrapCase):
         code, out, err = self.run_cmd(BOOTSTRAP, AIDEV_PO_BOOTSTRAP_LOCATION=str(self.tmp), AIDEV_PO_BOOTSTRAP_NAME="existing", AIDEV_PO_BOOTSTRAP_YES="1")
         self.assertEqual(code, 0, err)
         self.assertIn("Found ai-sdlc-loop", out)
-        self.assert_untouched(before, project)
+        self.assert_untouched(before, project, skip=("AGENTS.md",))
+        self.assert_agents_prefix((FIXTURE / "AGENTS.md").read_bytes(), project)
         self.assert_registered(project)
 
     def test_interactive_answers(self):
@@ -721,11 +739,16 @@ class RealAiSdlcLoop(BootstrapCase):
     def test_real_ai_sdlc_loop_then_aidev_po_leaves_every_sdlc_file_identical(self):
         project = self.sdlc_bootstrap("sdlc-first")
         before = snapshot(project)
+        original_agents = (project / "AGENTS.md").read_bytes() if (project / "AGENTS.md").is_file() else b""
         self.assertIn(".cursor/rules/ai-sdlc-bootstrap.mdc", before)
         code, out, err = self.new_project(project, "--yes")
         self.assertEqual(code, 0, err)
         self.assertIn("Found ai-sdlc-loop already registered here", out)
-        self.assert_untouched(before, project)
+        self.assert_untouched(before, project, skip=("AGENTS.md",))
+        if "AGENTS.md" in before:
+            self.assert_agents_prefix(original_agents, project)
+        else:
+            self.assertTrue((project / "AGENTS.md").is_file())
         self.assert_registered(project)
         mid, times = snapshot(project), mtimes(project)
         self.assertEqual(self.new_project(project, "--yes")[0], 0)
@@ -738,7 +761,84 @@ class RealAiSdlcLoop(BootstrapCase):
         target = self.tmp / "po-only"
         self.assertEqual(self.new_project(target)[0], 0)
         po_files = set(snapshot(target))
-        self.assertEqual(sdlc_files & po_files, set())
+        self.assertEqual((sdlc_files & po_files) - {"AGENTS.md"}, set())
+
+
+OTHER_AGENTS = """# Project notes
+
+Keep this paragraph exactly.
+
+<!-- aidev-discovery:begin role -->
+## aidev-discovery
+
+aidev-discovery leads discovery.
+<!-- aidev-discovery:end role -->
+
+Unmarked footer.
+
+<!-- ai-sdlc-loop:begin role -->
+## ai-sdlc-loop
+
+ai-sdlc-loop (agent `SDLC`) leads plan, build, test and ship.
+<!-- ai-sdlc-loop:end role -->
+"""
+
+
+class AdditiveAgents(BootstrapCase):
+    def section_counts(self, text):
+        return {sid: text.count(f"<!-- aidev-po:begin {sid} -->") for sid in ("role", "install")}
+
+    def other_bytes(self, data):
+        text = data.decode("utf-8")
+        for sid in ("role", "install"):
+            begin = f"<!-- aidev-po:begin {sid} -->"
+            end = f"<!-- aidev-po:end {sid} -->"
+            while begin in text and end in text:
+                start = text.index(begin)
+                stop = text.index(end, start) + len(end)
+                text = text[:start] + text[stop:]
+        return text.encode("utf-8")
+
+    def test_empty_folder_creates_agents_with_this_tool_sections_once(self):
+        target = self.tmp / "empty-agents"
+        target.mkdir()
+        self.assertEqual(self.new_project(target)[0], 0)
+        text = (target / "AGENTS.md").read_text()
+        self.assertEqual(self.section_counts(text), {"role": 1, "install": 1})
+        self.assertIn("aidev-po (agent `po`) leads product definition and specs", text)
+        self.assertIn("aidev-discovery leads discovery", text)
+        self.assertIn("ai-sdlc-loop (agent `SDLC`) leads plan, build, test and ship", text)
+        rule = (target / ".cursor" / "rules" / "aidev-po-bootstrap.mdc").read_text()
+        self.assertIn("does not claim every session", rule)
+        self.assertIn("SDLC", rule)
+
+    def test_existing_marked_agents_appends_only_missing_sections(self):
+        project = self.tmp / "shared-agents"
+        project.mkdir()
+        original = OTHER_AGENTS.encode("utf-8")
+        (project / "AGENTS.md").write_bytes(original)
+        self.assertEqual(self.new_project(project, "--yes")[0], 0)
+        after = (project / "AGENTS.md").read_bytes()
+        self.assertTrue(after.startswith(original), "existing AGENTS.md content must stay byte-for-byte")
+        text = after.decode("utf-8")
+        self.assertEqual(self.section_counts(text), {"role": 1, "install": 1})
+        self.assertEqual(text.count("<!-- aidev-discovery:begin role -->"), 1)
+        self.assertEqual(text.count("<!-- ai-sdlc-loop:begin role -->"), 1)
+        before, times = snapshot(project), mtimes(project)
+        self.assertEqual(self.new_project(project, "--yes")[0], 0)
+        self.assertEqual(snapshot(project), before)
+        self.assertEqual(mtimes(project), times)
+        self.assertEqual((project / "AGENTS.md").read_bytes(), after)
+
+    def test_rerun_on_empty_folder_leaves_agents_unchanged(self):
+        target = self.tmp / "rerun-empty"
+        self.assertEqual(self.new_project(target)[0], 0)
+        first = (target / "AGENTS.md").read_bytes()
+        before, times = snapshot(target), mtimes(target)
+        self.assertEqual(self.new_project(target, "--yes")[0], 0)
+        self.assertEqual((target / "AGENTS.md").read_bytes(), first)
+        self.assertEqual(snapshot(target), before)
+        self.assertEqual(mtimes(target), times)
 
 
 if __name__ == "__main__":

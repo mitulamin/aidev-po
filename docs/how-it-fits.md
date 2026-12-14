@@ -14,7 +14,7 @@ Shravi sells and delivers consulting through a system with three parts.
 | **aidev-platform** | A Kubernetes platform with a contract that AI systems use to deploy dev, test and prod apps. |
 | **aidev** | The AI software-engineering team in a box. It contains [ai-sdlc-loop](https://github.com/mitulamin/ai-sdlc-loop), the loop that takes a spec through build, verify and ship. |
 
-**aidev-po is a sibling of ai-sdlc-loop, for product definition.** It sits upstream: it turns an idea into an FSD, and the FSD is the input ai-sdlc-loop plans from. The two share a way of working (coordinator, producer plus adversarial reviewer, register, learn loop, same licence split) so they can share tooling and habits.
+**aidev-po is a sibling of ai-sdlc-loop, for product definition.** It sits upstream: it turns an idea into an FSD, and the FSD is the input `SDLC` plans from. The two share a way of working (a coordinator each: `po` here, `SDLC` there; producer plus adversarial reviewer; register; learn loop; same licence split) so they can share tooling and habits.
 
 ```
  idea
@@ -28,7 +28,7 @@ Shravi sells and delivers consulting through a system with three parts.
 
 ### Handoff to ai-sdlc-loop
 
-The FSD is handed over by a gate PR: the FSD goes up for approval by the user, and once approved it becomes the brief for ai-sdlc-loop's planning. aidev-po's job ends at an approved FSD. Acceptance criteria are written as Given/When/Then so ai-sdlc-loop can turn them into tests.
+The FSD is handed over by a gate PR: the FSD goes up for approval by the user, and once approved it becomes the brief for ai-sdlc-loop's `SDLC`. aidev-po's job ends at an approved FSD. Acceptance criteria are written as Given/When/Then so ai-sdlc-loop can turn them into tests. The spec lives in the repo chosen before writing began: a new bootstrapped project, an existing repo the requester named, or a product folder in the products repo.
 
 The register travels with it, in both directions. The two tools share one register taxonomy ([DEC-002](decisions.md#dec-002-aidev-po-and-ai-sdlc-loop-share-one-register-taxonomy-so-handoffs-work-in-both-directions)): aidev-po writes its stage in the shared `phase` field, and its decisions, feedback and attribution entries are an optional extension that ai-sdlc-loop's checker accepts. The gate bundle carries a copy of the product's register, and `/plan --register` points ai-sdlc-loop at it, so the locked decisions carry over. ai-sdlc-loop writes its own questions and blockers about the spec to that copy, and `po` merges them back into the product (`scripts/register.py merge`), where you decide which are feedback on the FSD.
 
